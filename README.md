@@ -1,59 +1,185 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Analisis Transaksi
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi **Analisis Transaksi** merupakan aplikasi berbasis web yang dikembangkan untuk membantu pengelolaan produk dan transaksi serta menyediakan analisis data transaksi dengan dukungan kecerdasan buatan (Artificial Intelligence/AI).
 
-## About Laravel
+Aplikasi ini dirancang untuk memudahkan pengguna dalam mengelola data transaksi, memantau aktivitas, serta memperoleh informasi yang dapat membantu memahami pola transaksi.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Manajemen Produk** – Mengelola data produk yang digunakan dalam transaksi.
+- **Manajemen Transaksi** – Menambahkan, melihat, mengubah, dan menghapus data transaksi.
+- **Riwayat Aktivitas** – Menampilkan catatan aktivitas pengguna dalam aplikasi.
+- **Pengaturan** – Mengelola konfigurasi dan preferensi aplikasi.
+- **Analisis Transaksi** – Mengolah data transaksi untuk memperoleh informasi dan pola yang relevan.
+- **Fitur AI** – Memberikan bantuan analisis dan informasi berdasarkan data transaksi.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Teknologi yang Digunakan
 
-## Learning Laravel
+| Teknologi | Keterangan |
+|---|---|
+| Laravel 12 | Framework pengembangan aplikasi |
+| PHP 8.2+ | Bahasa pemrograman backend |
+| MySQL | Sistem manajemen basis data |
+| HTML | Struktur halaman web |
+| CSS | Pengaturan tampilan |
+| JavaScript | Interaktivitas antarmuka |
+| Composer | Pengelola dependensi PHP |
+| Node.js dan NPM | Pengelola dependensi frontend |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Persyaratan Sistem
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Sebelum menjalankan aplikasi, pastikan perangkat telah memiliki:
 
-## Laravel Sponsors
+- PHP versi 8.2 atau lebih baru.
+- Composer.
+- MySQL.
+- Node.js dan NPM.
+- Web browser.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Instalasi dan Konfigurasi
 
-### Premium Partners
+### 1. Clone Repository
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Unduh kode sumber proyek dari GitHub:
 
-## Contributing
+```bash
+git clone https://github.com/nadiaaureliazahra/analisis-transaksi.git
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 2. Masuk ke Direktori Proyek
 
-## Code of Conduct
+```bash
+cd analisis-transaksi
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Instal Dependensi PHP
 
-## Security Vulnerabilities
+```bash
+composer install
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 4. Instal Dependensi Frontend
 
-## License
+```bash
+npm install
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 5. Buat File Environment
+
+Salin file `.env.example` menjadi `.env`.
+
+```bash
+cp .env.example .env
+```
+
+Pada Windows, file tersebut juga dapat disalin secara manual melalui File Explorer.
+
+### 6. Generate Application Key
+
+```bash
+php artisan key:generate
+```
+
+### 7. Konfigurasi Database
+
+Buat database baru melalui MySQL, kemudian sesuaikan konfigurasi database pada file `.env`.
+
+Contoh konfigurasi:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=analisis_transaksi
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Sesuaikan nama database, username, dan password dengan konfigurasi MySQL yang digunakan.
+
+### 8. Konfigurasi API AI
+
+Apabila menggunakan layanan AI eksternal, masukkan API key melalui file `.env` sesuai nama variabel yang digunakan dalam konfigurasi aplikasi.
+
+Jangan membagikan API key atau informasi rahasia ke repositori GitHub.
+
+### 9. Jalankan Migrasi Database
+
+```bash
+php artisan migrate
+```
+
+### 10. Build Aset Frontend
+
+```bash
+npm run build
+```
+
+## Menjalankan Aplikasi
+
+Jalankan perintah berikut:
+
+```bash
+php artisan serve
+```
+
+Aplikasi dapat diakses melalui browser pada alamat:
+
+```text
+http://127.0.0.1:8000
+```
+
+Untuk menjalankan proses pengembangan frontend secara terpisah, gunakan:
+
+```bash
+npm run dev
+```
+
+## Struktur Direktori
+
+Struktur utama proyek Laravel:
+
+```text
+analisis-transaksi/
+├── app/
+│   ├── Http/
+│   ├── Models/
+│   └── ...
+├── bootstrap/
+├── config/
+├── database/
+│   ├── migrations/
+│   ├── factories/
+│   └── seeders/
+├── public/
+├── resources/
+│   ├── css/
+│   ├── js/
+│   └── views/
+├── routes/
+├── storage/
+├── tests/
+├── .env.example
+├── artisan
+├── composer.json
+├── package.json
+└── README.md
+```
+
+## Keamanan
+
+- Jangan mengunggah file `.env` ke repositori publik.
+- Jangan mencantumkan API key, password, atau kredensial pribadi dalam kode sumber.
+- Gunakan `.env.example` sebagai contoh konfigurasi lingkungan.
+- Sesuaikan konfigurasi aplikasi dengan lingkungan pengembangan maupun produksi.
+
+## Pengembang
+
+Proyek ini dikembangkan sebagai bagian dari kegiatan akademik Program Studi Informatika.
+
+**Repository:**  
+https://github.com/nadiaaureliazahra/analisis-transaksi
+
+---
+
+*Dokumentasi ini disusun untuk memberikan informasi mengenai aplikasi, teknologi, serta panduan instalasi dan penggunaan proyek Analisis Transaksi.*
