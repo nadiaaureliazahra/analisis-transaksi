@@ -15,6 +15,13 @@ Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
+Route::get('/health', function () {
+    return response()->json([
+        'status' => 'ok',
+        'app' => 'Analisis Transaksi'
+    ]);
+});
+
 Route::middleware('auth')->group(function () {
 
     // Dashboard: Admin dan User
