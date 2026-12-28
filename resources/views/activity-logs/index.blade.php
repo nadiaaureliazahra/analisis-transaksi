@@ -1,0 +1,293 @@
+{{-- resources/views/activity-logs/index.blade.php --}}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Aktivitas - Analisis Transaksi</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f6fb; color: #1e293b; }
+
+        /* SIDEBAR - disamakan dengan dashboard */
+        .sidebar {
+            width: 220px; height: 100vh; position: fixed; inset: 0 auto 0 0;
+            z-index: 10; display: flex; flex-direction: column; overflow-y: auto;
+            padding: 25px 18px; background: #111827; color: white;
+        }
+        .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; margin-bottom: 20px; font-size: 19px; font-weight: bold; }
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            line-height: 1.35;
+        }
+        .brand-store-name {
+            margin-top: 3px;
+            color: #a5b4fc;
+            font-size: 11px;
+            font-weight: 400;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+        .brand-icon { width: 36px; height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: linear-gradient(135deg, #6366f1, #8b5cf6); font-size: 20px; }
+        .menu-title { margin: 18px 12px 12px; color: #9ca3af; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+        .menu a { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 5px; border-radius: 8px; color: #d1d5db; text-decoration: none; font-size: 14px; transition: background .2s, color .2s; }
+        .menu a i { width: 22px; text-align: center; font-size: 18px; }
+        .menu a:hover { background: #273449; color: white; }
+        .menu a.active { background: linear-gradient(110deg, #4f46e5, #6855ed); color: white; }
+        .logout-form { margin-top: 12px; padding-top: 12px; border-top: 1px solid #374151; flex-shrink: 0; }
+        .logout-button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #fca5a5; text-align: left; font-size: 14px; cursor: pointer; }
+        .logout-button:hover { background: #273449; }
+        .logout-button i { width: 22px; text-align: center; font-size: 18px; }
+
+        /* HEADER DAN KONTEN - mengikuti dashboard */
+        .main { min-height: 100vh; margin-left: 220px; min-width: 0; }
+        .header { display: flex; align-items: center; justify-content: space-between; gap: 25px; padding: 28px 35px; color: white; background: linear-gradient(115deg, #7654f6 0%, #535ce8 52%, #3189ed 100%); }
+        .header h1 { margin-bottom: 9px; font-size: 27px; }
+        .header-description { color: #e8eaff; font-size: 14px; line-height: 1.6; }
+        .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 20px; min-width: 0; }
+        .search-form { display: flex; min-width: 210px; overflow: hidden; border-radius: 8px; background: white; }
+        .search-form input { width: 180px; min-width: 0; padding: 11px 12px; border: 0; outline: none; font-size: 13px; }
+        .search-form button { padding: 0 12px; border: 0; background: white; color: #64748b; cursor: pointer; }
+        .user-profile { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .user-avatar { width: 44px; height: 44px; display: flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,.2); font-size: 21px; }
+        .user-information { min-width: 0; }
+        .user-name { margin-bottom: 5px; font-size: 14px; font-weight: bold; overflow-wrap: anywhere; }
+        .user-email { color: #e0e7ff; font-size: 12px; overflow-wrap: anywhere; }
+        .user-role { display: inline-flex; align-items: center; gap: 7px; width: fit-content; margin-top: 7px; padding: 5px 11px; border: 1px solid #ddd6fe; border-radius: 7px; background: #fff; color: #4338ca; font-size: 12px; font-weight: 700; line-height: 1.25; letter-spacing: .15px; box-shadow: 0 2px 6px rgba(31,41,55,.12); }
+        .user-role::before { content: ''; width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #4f46e5; }
+        .content { width: 100%; max-width: 1800px; margin: 0 auto; padding: 30px 35px; }
+
+        /* KARTU DAN TABEL RIWAYAT */
+        .card { overflow: hidden; border: 1px solid #e7e9f2; border-radius: 18px; background: white; box-shadow: 0 3px 10px rgba(0,0,0,.03); }
+        .card-heading { padding: 22px 24px; border-bottom: 1px solid #edf0f5; }
+        .card-heading h2 { margin-bottom: 6px; font-size: 17px; }
+        .card-heading p { color: #64748b; font-size: 13px; line-height: 1.5; }
+        .table-wrap { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        th, td { padding: 15px 18px; border-bottom: 1px solid #edf0f5; text-align: left; vertical-align: top; font-size: 13px; }
+        th { background: #f8fafc; color: #475569; font-size: 12px; font-weight: 700; }
+        tbody tr:last-child td { border-bottom: 0; }
+        .actor { font-weight: 700; color: #1e293b; }
+        .muted { display: block; margin-top: 4px; color: #64748b; font-size: 12px; overflow-wrap: anywhere; }
+        .action { display: inline-block; padding: 5px 9px; border-radius: 6px; background: #eef2ff; color: #4338ca; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .description { max-width: 430px; line-height: 1.55; overflow-wrap: anywhere; }
+        .empty { padding: 45px 20px; text-align: center; color: #64748b; }
+        .empty i { display: block; margin-bottom: 12px; color: #94a3b8; font-size: 30px; }
+        .pagination { padding: 18px 22px; border-top: 1px solid #edf0f5; }
+        .pagination nav { display: flex; justify-content: flex-end; }
+        .pagination a, .pagination span { display: inline-block; margin: 0 2px; padding: 7px 11px; border: 1px solid #e2e8f0; border-radius: 6px; color: #475569; text-decoration: none; font-size: 12px; }
+        .pagination [aria-current=page] span { background: #4f46e5; color: white; border-color: #4f46e5; }
+
+        /* DARK MODE - mengikuti tema akun dari user_settings */
+        body.dark-mode {
+            background: #111827;
+            color: #f9fafb;
+        }
+
+        body.dark-mode .content {
+            color: #f9fafb;
+        }
+
+        /* Pastikan teks utama pada area konten memiliki kontras tinggi */
+        body.dark-mode .card-heading h2,
+        body.dark-mode td,
+        body.dark-mode .description {
+            color: #f9fafb;
+        }
+
+        body.dark-mode .card {
+            background: #1f2937;
+            border-color: #374151;
+            color: #f9fafb;
+            box-shadow: 0 5px 22px rgba(0, 0, 0, .15);
+        }
+
+        body.dark-mode .card-heading {
+            border-bottom-color: #374151;
+        }
+
+        body.dark-mode .card-heading h2,
+        body.dark-mode .description,
+        body.dark-mode td {
+            color: #f3f4f6;
+        }
+
+        /* Teks sekunder dibuat lebih terang agar tetap mudah dibaca */
+        body.dark-mode .card-heading p,
+        body.dark-mode .muted,
+        body.dark-mode .empty {
+            color: #d1d5db;
+        }
+
+        body.dark-mode th {
+            background: #172033;
+            color: #f1f5f9;
+            border-bottom-color: #4b5563;
+        }
+
+        body.dark-mode td {
+            background: #1f2937;
+            border-bottom-color: #374151;
+        }
+
+        body.dark-mode .actor {
+            color: #f9fafb;
+        }
+
+        body.dark-mode .action {
+            background: #312e81;
+            color: #e0e7ff;
+        }
+
+        body.dark-mode .empty i {
+            color: #cbd5e1;
+        }
+
+        body.dark-mode .pagination {
+            border-top-color: #374151;
+        }
+
+        body.dark-mode .pagination a,
+        body.dark-mode .pagination span {
+            background: #172033;
+            border-color: #64748b;
+            color: #f1f5f9;
+        }
+
+        body.dark-mode .pagination [aria-current=page] span {
+            background: #4f46e5;
+            border-color: #4f46e5;
+            color: #ffffff;
+        }
+
+        /* Badge role tetap putih pada Light Mode maupun Dark Mode */
+        body.dark-mode .user-information .user-role {
+            background: #ffffff !important;
+            border-color: #ddd6fe !important;
+            color: #4338ca !important;
+        }
+
+        body.dark-mode .user-information .user-role::before {
+            background: #4f46e5 !important;
+        }
+
+        @media (max-width: 1100px) { .sidebar { width: 200px; } .main { margin-left: 200px; } .header { align-items: flex-start; flex-direction: column; } .header-right { width: 100%; justify-content: space-between; } .content, .header { padding: 24px; } }
+        @media (max-width: 750px) { .sidebar { position: relative; width: 100%; height: auto; overflow: visible; } .main { margin-left: 0; } .content, .header { padding: 20px 16px; } .header-right, .user-profile { width: 100%; } .header-right { align-items: flex-start; flex-direction: column; } .search-form { width: 100%; } .search-form input { width: 100%; } }
+    </style>
+</head>
+@php
+    $appTheme = \Illuminate\Support\Facades\DB::table('user_settings')
+        ->where('user_id', auth()->id())
+        ->value('theme') ?? 'light';
+@endphp
+<body class="{{ $appTheme === 'dark' ? 'dark-mode' : '' }}">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><i class="bi bi-bar-chart-line-fill"></i></div>
+            <div class="brand-text">
+                <span>Analisis Transaksi</span>
+                <span class="brand-store-name">
+                    {{ Auth::user()->store?->name ?? 'Belum terhubung ke toko' }}
+                </span>
+            </div>
+        </div>
+
+        <nav class="menu">
+            <div class="menu-title">Menu Utama</div>
+            <a href="{{ route('dashboard') }}"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+            <a href="{{ route('products.index') }}"><i class="bi bi-box-seam"></i><span>Produk</span></a>
+            <a href="{{ route('transactions.index') }}"><i class="bi bi-receipt"></i><span>Transaksi</span></a>
+            <a href="{{ route('explore.index') }}"><i class="bi bi-search"></i><span>Explore Pola</span></a>
+            @if (Auth::user()->isAdmin())
+                <a href="{{ route('employees.index') }}">
+                    <i class="bi bi-people"></i>
+                    <span>Manajemen Karyawan</span>
+                </a>
+                <a href="{{ route('activity-logs.index') }}" class="active">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Riwayat Aktivitas</span>
+                </a>
+            @endif
+
+            <div class="menu-title">Pengaturan</div>
+            <a href="{{ route('profile.edit') }}"><i class="bi bi-person-circle"></i><span>Pengaturan Akun</span></a>
+            <a href="{{ route('settings.index') }}"><i class="bi bi-gear-fill"></i><span>Pengaturan</span></a>
+        </nav>
+
+        <form method="POST" action="{{ route('logout') }}" class="logout-form">
+            @csrf
+            <button type="submit" class="logout-button"><i class="bi bi-box-arrow-left"></i><span>Keluar</span></button>
+        </form>
+    </aside>
+
+    <main class="main">
+        <header class="header">
+            <div>
+                <h1>Riwayat Aktivitas</h1>
+                <p class="header-description">Pantau aktivitas yang dilakukan oleh anggota toko.</p>
+            </div>
+            <div class="header-right">
+
+                <div class="user-profile">
+                    <div class="user-avatar"><i class="bi bi-person-fill"></i></div>
+                    <div class="user-information">
+                        <div class="user-name">Halo, {{ Auth::user()->name }}!</div>
+                        <div class="user-email">{{ Auth::user()->email }}</div>
+                        <div class="user-role">{{ Auth::user()->isAdmin() ? 'Administrator' : 'User' }}</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="content">
+            <div class="card">
+                <div class="card-heading">
+                    <h2>Aktivitas Terbaru</h2>
+                    <p>Daftar aktivitas Admin dan anggota pada toko ini, diurutkan dari yang paling baru.</p>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Pengguna</th>
+                                <th>Aktivitas</th>
+                                <th>Deskripsi</th>
+                                <th>Waktu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($activityLogs as $log)
+                                <tr>
+                                    <td>
+                                        <span class="actor">{{ $log->user?->name ?? 'Pengguna tidak tersedia' }}</span>
+                                        <span class="muted">{{ $log->user?->email ?? '-' }}</span>
+                                    </td>
+                                    <td><span class="action">{{ ucfirst(str_replace('_', ' ', $log->action)) }}</span></td>
+                                    <td class="description">{{ $log->description ?? '-' }}</td>
+                                    <td>
+                                        {{ $log->created_at?->format('d/m/Y') }}
+                                        <span class="muted">{{ $log->created_at?->format('H:i') }} WIB</span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="empty">
+                                        <i class="bi bi-clock-history"></i>
+                                        Belum ada aktivitas yang tercatat.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                @if ($activityLogs->hasPages())
+                    <div class="pagination">{{ $activityLogs->links() }}</div>
+                @endif
+            </div>
+        </section>
+    </main>
+</body>
+</html>
