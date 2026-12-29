@@ -1065,33 +1065,34 @@
     </style>
 
 <style id="mobile-header-standardization">
-.header .header-store-name { display: none; }
 @media (max-width: 750px) {
   .header {
+    box-sizing: border-box !important;
     display: flex !important;
     flex-direction: row !important;
-    align-items: flex-start !important;
-    flex-wrap: wrap !important;
-    gap: 12px !important;
-    min-height: 0 !important;
-    padding: 18px 16px 20px !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    column-gap: 14px !important;
+    min-height: 142px !important;
+    padding: 16px 18px !important;
   }
   .header > .sidebar-toggle {
     position: static !important;
     inset: auto !important;
     order: 0 !important;
     display: inline-flex !important;
-    flex: 0 0 42px !important;
+    flex: 0 0 36px !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 42px !important;
-    height: 42px !important;
+    width: 36px !important;
+    height: 36px !important;
     margin: 0 !important;
     padding: 0 !important;
+    font-size: 19px !important;
   }
   .header > div:not(.header-right) {
     order: 1 !important;
-    flex: 1 1 calc(100% - 54px) !important;
+    flex: 1 1 0 !important;
     width: auto !important;
     max-width: none !important;
     min-width: 0 !important;
@@ -1099,37 +1100,101 @@
   }
   .header > .header-right {
     order: 2 !important;
-    flex: 1 0 100% !important;
-    width: 100% !important;
+    display: flex !important;
+    flex: 0 1 35% !important;
+    width: 35% !important;
     min-width: 0 !important;
-    margin: 2px 0 0 !important;
-    justify-content: flex-start !important;
+    max-width: 35% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    justify-content: flex-end !important;
+    align-self: center !important;
   }
   .header h1 {
     margin: 0 0 5px !important;
-    font-size: 23px !important;
-    line-height: 1.25 !important;
-    overflow-wrap: anywhere;
+    font-family: inherit !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -.2px !important;
+    overflow-wrap: anywhere !important;
   }
   .header .header-description {
     margin: 0 !important;
-    font-size: 13px !important;
-    line-height: 1.45 !important;
-  }
-  .header .header-store-name {
-    display: block !important;
-    margin: 6px 0 0 !important;
-    color: rgba(255,255,255,.96) !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
+    max-width: 100% !important;
+    font-family: inherit !important;
+    font-size: 10.5px !important;
+    font-weight: 400 !important;
     line-height: 1.4 !important;
-    overflow-wrap: anywhere;
+    overflow-wrap: anywhere !important;
   }
   .header .user-profile {
+    display: flex !important;
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
+    margin: 0 !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 0 !important;
   }
+  .header .user-avatar { display: none !important; }
+  .header .user-information,
+  .header .user-profile > div:last-child {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 3px !important;
+    text-align: right !important;
+  }
+  .header .user-name {
+    max-width: 100% !important;
+    margin: 0 !important;
+    font-family: inherit !important;
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .header .user-email {
+    max-width: 100% !important;
+    margin: 0 !important;
+    font-family: inherit !important;
+    font-size: 9px !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .header .user-role {
+    display: inline-flex !important;
+    align-self: flex-end !important;
+    flex: 0 0 auto !important;
+    width: fit-content !important;
+    max-width: max-content !important;
+    margin: 3px 0 0 !important;
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    font-family: inherit !important;
+    font-size: 9px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+}
+@media (max-width: 390px) {
+  .header { column-gap: 10px !important; padding-left: 12px !important; padding-right: 12px !important; }
+  .header > .sidebar-toggle { flex-basis: 34px !important; width: 34px !important; height: 34px !important; }
+  .header > .header-right { flex-basis: 34% !important; width: 34% !important; max-width: 34% !important; }
+  .header h1 { font-size: 15px !important; }
+  .header .header-description { font-size: 9.5px !important; }
+  .header .user-name { font-size: 9.5px !important; }
+  .header .user-email { font-size: 8px !important; }
 }
 </style>
 
@@ -1237,7 +1302,6 @@
                 <p class="header-description">
                     Kelola anggota yang tergabung dalam toko Anda.
                 </p>
-                <p class="header-store-name">Toko: {{ Auth::user()->store?->name ?? 'Belum terhubung ke toko' }}</p>
             </div>
 
             <div class="header-right">
