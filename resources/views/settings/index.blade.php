@@ -694,13 +694,175 @@
 
         .dark-mode .theme-status.success { color: #6ee7b7; }
         .dark-mode .theme-status.error { color: #fca5a5; }
+
+
+        /* RESPONSIVE MOBILE: sidebar tetap sama di desktop, menjadi off-canvas di HP */
+        .sidebar-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 9px;
+            background: rgba(255,255,255,.14);
+            color: #fff;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                position: fixed;
+                inset: 0 auto 0 0;
+                z-index: 1001;
+                width: min(280px, 82vw);
+                height: 100dvh;
+                padding: 25px 18px;
+                overflow-y: auto;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                box-shadow: 8px 0 24px rgba(15,23,42,.18);
+            }
+
+            .sidebar.is-open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 1000;
+                display: block;
+                background: rgba(15,23,42,.48);
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transition: opacity .25s ease, visibility .25s ease;
+            }
+
+            .sidebar-overlay.is-visible {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+            }
+
+            .main {
+                width: 100%;
+                min-height: 100vh;
+                margin-left: 0;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 14px;
+                padding: 20px 16px;
+            }
+
+            .sidebar-toggle {
+                display: inline-flex;
+            }
+
+            .header > div:first-of-type {
+                flex: 1 1 calc(100% - 54px);
+                min-width: 0;
+            }
+
+            .header h1 {
+                margin-bottom: 6px;
+                font-size: clamp(21px, 5vw, 25px);
+                line-height: 1.25;
+            }
+
+            .header-description {
+                font-size: 13px;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .user-profile {
+                width: 100%;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .user-avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 19px;
+            }
+
+            .user-information {
+                flex: 1;
+            }
+
+            .content {
+                padding: 20px 14px 26px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .theme-select {
+                width: 100%;
+                max-width: none;
+            }
+
+            .about-info-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .content {
+                padding: 18px 12px 24px;
+            }
+
+            .panel {
+                padding: 16px;
+                border-radius: 13px;
+            }
+
+            .about-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .about-intro {
+                gap: 12px;
+            }
+
+            .about-app-icon {
+                width: 42px;
+                height: 42px;
+                flex-basis: 42px;
+                font-size: 20px;
+            }
+
+            .invitation-code {
+                font-size: 20px;
+                letter-spacing: 3px;
+                overflow-wrap: anywhere;
+            }
+        }
+
     </style>
 </head>
 
 <body class="{{ $settings->theme === 'dark' ? 'dark-mode' : '' }}">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="appSidebar">
         <div class="brand">
             <div class="brand-icon">
                 <i class="bi bi-bar-chart-line-fill"></i>
@@ -770,10 +932,15 @@
         </form>
     </aside>
 
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <!-- KONTEN UTAMA -->
     <main class="main">
 
         <header class="header">
+            <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu navigasi" aria-controls="appSidebar" aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
             <div>
                 <h1>Pengaturan</h1>
                 <p class="header-description">
@@ -1120,13 +1287,15 @@
         const themeStatus = document.getElementById('themeStatus');
 
         function applyTheme(theme) {
-            document.body.classList.toggle(
-                'dark-mode',
-                theme === 'dark'
-            );
+            const isDark = theme === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            document.documentElement.classList.toggle('dark-mode', isDark);
+            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
         }
 
         function showThemeStatus(type, message) {
+            if (!themeStatus) return;
+
             const icons = {
                 loading: 'bi-arrow-repeat',
                 success: 'bi-check-circle',
@@ -1135,13 +1304,8 @@
 
             themeStatus.className = 'theme-status';
 
-            if (type === 'success') {
-                themeStatus.classList.add('success');
-            }
-
-            if (type === 'error') {
-                themeStatus.classList.add('error');
-            }
+            if (type === 'success') themeStatus.classList.add('success');
+            if (type === 'error') themeStatus.classList.add('error');
 
             themeStatus.innerHTML = `
                 <i class="bi ${icons[type]}"></i>
@@ -1149,63 +1313,116 @@
             `;
         }
 
-        themeSelect.addEventListener('change', async function () {
-            const selectedTheme = this.value;
-            const previousTheme = selectedTheme === 'dark' ? 'light' : 'dark';
+        if (themeSelect) {
+            // Pastikan tampilan awal mengikuti tema yang dikirim server.
+            applyTheme(themeSelect.value);
 
-            // Terapkan tema langsung sebelum menyimpan ke database.
-            applyTheme(selectedTheme);
+            themeSelect.addEventListener('change', async function () {
+                const selectedTheme = this.value;
+                const previousTheme = document.body.classList.contains('dark-mode')
+                    ? 'dark'
+                    : 'light';
 
-            this.disabled = true;
+                // Terapkan langsung agar perubahan terlihat tanpa menunggu server.
+                applyTheme(selectedTheme);
+                this.disabled = true;
+                showThemeStatus('loading', 'Menyimpan perubahan tema...');
 
-            showThemeStatus('loading', 'Menyimpan perubahan tema...');
+                try {
+                    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                    if (!csrfMeta) {
+                        throw new Error('Token keamanan tidak ditemukan. Muat ulang halaman.');
+                    }
 
-            try {
-                const response = await fetch(
-                    "{{ route('settings.update') }}",
-                    {
+                    const response = await fetch("{{ route('settings.update') }}", {
                         method: 'POST',
+                        credentials: 'same-origin',
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector(
-                                'meta[name="csrf-token"]'
-                            ).content,
+                            'X-CSRF-TOKEN': csrfMeta.content,
                             'X-Requested-With': 'XMLHttpRequest'
                         },
-                        body: JSON.stringify({
-                            theme: selectedTheme
-                        })
+                        body: JSON.stringify({ theme: selectedTheme })
+                    });
+
+                    const responseText = await response.text();
+                    let result = null;
+
+                    try {
+                        result = responseText ? JSON.parse(responseText) : null;
+                    } catch (parseError) {
+                        result = null;
                     }
-                );
 
-                const result = await response.json();
+                    if (!response.ok) {
+                        const message = result && result.message
+                            ? result.message
+                            : `Server gagal menyimpan tema (HTTP ${response.status}).`;
+                        throw new Error(message);
+                    }
 
-                if (!response.ok || !result.success) {
-                    throw new Error(
-                        result.message || 'Gagal menyimpan tema.'
+                    if (!result || result.success !== true) {
+                        throw new Error(
+                            result && result.message
+                                ? result.message
+                                : 'Respons server tidak sesuai. Tema belum dapat dipastikan tersimpan.'
+                        );
+                    }
+
+                    showThemeStatus('success', 'Tema berhasil disimpan.');
+                } catch (error) {
+                    // Kembalikan pilihan dan tampilan ke tema terakhir yang tersimpan.
+                    this.value = previousTheme;
+                    applyTheme(previousTheme);
+                    showThemeStatus(
+                        'error',
+                        error.message || 'Gagal menyimpan tema. Silakan coba lagi.'
                     );
+                } finally {
+                    this.disabled = false;
                 }
+            });
+        }
 
-                showThemeStatus(
-                    'success',
-                    'Tema berhasil disimpan.'
+        // Navigasi sidebar khusus layar HP.
+        (() => {
+            const sidebar = document.getElementById('appSidebar');
+            const toggle = document.getElementById('sidebarToggle');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            if (!sidebar || !toggle || !overlay) return;
+
+            const mobileQuery = window.matchMedia('(max-width: 750px)');
+
+            function setSidebarOpen(open) {
+                const shouldOpen = Boolean(open) && mobileQuery.matches;
+                sidebar.classList.toggle('is-open', shouldOpen);
+                overlay.classList.toggle('is-visible', shouldOpen);
+                toggle.setAttribute('aria-expanded', String(shouldOpen));
+                toggle.setAttribute(
+                    'aria-label',
+                    shouldOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'
                 );
-
-            } catch (error) {
-                // Kembalikan tema jika penyimpanan gagal.
-                themeSelect.value = previousTheme;
-                applyTheme(previousTheme);
-
-                showThemeStatus(
-                    'error',
-                    'Gagal menyimpan tema. Silakan coba lagi.'
-                );
-
-            } finally {
-                themeSelect.disabled = false;
+                document.body.style.overflow = shouldOpen ? 'hidden' : '';
             }
-        });
+
+            toggle.addEventListener('click', () => {
+                setSidebarOpen(!sidebar.classList.contains('is-open'));
+            });
+
+            overlay.addEventListener('click', () => setSidebarOpen(false));
+
+            sidebar.querySelectorAll('.menu a, .logout-button').forEach((item) => {
+                item.addEventListener('click', () => setSidebarOpen(false));
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') setSidebarOpen(false);
+            });
+
+            mobileQuery.addEventListener('change', () => setSidebarOpen(false));
+        })();
     </script>
 
 </body>

@@ -715,6 +715,179 @@
             color: #fca5a5;
         }
 
+
+
+        /* RESPONSIVE MOBILE: desktop dipertahankan, sidebar HP menggunakan off-canvas */
+        .sidebar-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 9px;
+            background: rgba(255,255,255,.14);
+            color: #fff;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay { display: none; }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                position: fixed;
+                inset: 0 auto 0 0;
+                z-index: 1001;
+                width: min(280px, 82vw);
+                height: 100dvh;
+                padding: 25px 18px;
+                overflow-y: auto;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                box-shadow: 8px 0 24px rgba(15,23,42,.18);
+            }
+
+            .sidebar.is-open { transform: translateX(0); }
+
+            .sidebar-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 1000;
+                display: block;
+                background: rgba(15,23,42,.48);
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transition: opacity .25s ease, visibility .25s ease;
+            }
+
+            .sidebar-overlay.is-visible {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+            }
+
+            .main {
+                width: 100%;
+                min-height: 100vh;
+                margin-left: 0;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 14px;
+                padding: 20px 16px;
+            }
+
+            .sidebar-toggle { display: inline-flex; }
+
+            .header > div:first-of-type {
+                flex: 1 1 calc(100% - 54px);
+                min-width: 0;
+            }
+
+            .header h1 {
+                margin-bottom: 6px;
+                font-size: clamp(21px, 5vw, 25px);
+                line-height: 1.25;
+            }
+
+            .header-description { font-size: 13px; }
+
+            .header-right {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .user-profile {
+                width: 100%;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .user-avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 19px;
+            }
+
+            .user-information { flex: 1; }
+
+            .content { padding: 20px 14px 26px; }
+
+            .profile-layout {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 16px;
+            }
+
+            .identity { position: static; }
+
+            .panel { padding: 18px; }
+
+            .identity-cover { margin: -18px -18px 0; }
+
+            .field-grid { grid-template-columns: minmax(0, 1fr); }
+
+            .form-actions .button { width: 100%; }
+
+            .danger-zone {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .danger-zone .section-head { margin-bottom: 0; }
+
+            .danger-zone > .button { width: 100%; }
+
+            .modal {
+                max-height: calc(100dvh - 32px);
+                overflow-y: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .content { padding: 18px 12px 24px; }
+
+            .panel {
+                padding: 16px;
+                border-radius: 13px;
+            }
+
+            .identity-cover { margin: -16px -16px 0; }
+
+            .section-head {
+                align-items: flex-start;
+                gap: 11px;
+                margin-bottom: 18px;
+            }
+
+            .section-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 19px;
+            }
+
+            .section-head h3 { font-size: 16px; }
+
+            .section-head p { font-size: 12px; }
+
+            .input-box { padding: 0 11px; }
+
+            .input-box input { font-size: 16px; }
+
+            .modal { padding: 20px; }
+
+            .modal-actions {
+                flex-direction: column-reverse;
+            }
+
+            .modal-actions .button { width: 100%; }
+        }
+
     </style>
 </head>
 @php
@@ -724,7 +897,7 @@
 @endphp
 
 <body class="{{ $appTheme === 'dark' ? 'dark-mode' : '' }}">
-    <aside class="sidebar">
+    <aside class="sidebar" id="appSidebar">
         <div class="brand">
             <div class="brand-icon">
                 <i class="bi bi-bar-chart-line-fill"></i>
@@ -794,8 +967,13 @@
         </form>
     </aside>
 
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <main class="main">
         <header class="header">
+            <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu navigasi" aria-controls="appSidebar" aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
             <div>
                 <h1>Pengaturan Profil</h1>
                 <p class="header-description">
@@ -1062,6 +1240,46 @@
             // Gulir ke kolom yang bermasalah
             document.querySelector('.field-error')?.scrollIntoView({ block: 'center' });
         @endif
+
+        // Navigasi sidebar khusus layar HP.
+        (() => {
+            const sidebar = document.getElementById('appSidebar');
+            const toggle = document.getElementById('sidebarToggle');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            if (!sidebar || !toggle || !overlay) return;
+
+            const mobileQuery = window.matchMedia('(max-width: 750px)');
+
+            function setSidebarOpen(open) {
+                const shouldOpen = Boolean(open) && mobileQuery.matches;
+                sidebar.classList.toggle('is-open', shouldOpen);
+                overlay.classList.toggle('is-visible', shouldOpen);
+                toggle.setAttribute('aria-expanded', String(shouldOpen));
+                toggle.setAttribute(
+                    'aria-label',
+                    shouldOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'
+                );
+                document.body.style.overflow = shouldOpen ? 'hidden' : '';
+            }
+
+            toggle.addEventListener('click', () => {
+                setSidebarOpen(!sidebar.classList.contains('is-open'));
+            });
+
+            overlay.addEventListener('click', () => setSidebarOpen(false));
+
+            sidebar.querySelectorAll('.menu a, .logout-button').forEach((item) => {
+                item.addEventListener('click', () => setSidebarOpen(false));
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') setSidebarOpen(false);
+            });
+
+            mobileQuery.addEventListener('change', () => setSidebarOpen(false));
+        })();
+
     </script>
 </body>
 </html>

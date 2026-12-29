@@ -156,6 +156,24 @@
             background: linear-gradient(115deg, #7654f6 0%, #535ce8 52%, #3189ed 100%);
         }
 
+        .sidebar-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, .35);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .14);
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
         .header h1 {
             margin-bottom: 9px;
             font-size: 27px;
@@ -551,13 +569,62 @@
 
         @media (max-width: 750px) {
             .sidebar {
+                position: fixed;
+                inset: 0 auto 0 0;
+                z-index: 1001;
+                width: 220px;
+                max-width: 85vw;
+                height: 100vh;
+                height: 100dvh;
+                overflow-y: auto;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                box-shadow: 12px 0 30px rgba(15, 23, 42, .18);
+            }
+
+            body.sidebar-open {
+                overflow: hidden;
+            }
+
+            body.sidebar-open .sidebar {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 1000;
+                display: block;
+                border: 0;
+                background: rgba(15, 23, 42, .48);
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity .25s ease, visibility .25s ease;
+            }
+
+            body.sidebar-open .sidebar-overlay {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .sidebar-toggle {
+                position: absolute;
+                top: 18px;
+                right: 16px;
+                display: inline-flex;
+            }
+
+            .header {
                 position: relative;
-                width: 100%;
-                height: auto;
+                padding: 20px 16px;
+            }
+
+            .header > div:first-child {
+                max-width: calc(100% - 52px);
             }
 
             .main { margin-left: 0; }
-            .content, .header { padding: 20px 16px; }
+            .content { padding: 20px 16px; }
 
             .header-right {
                 align-items: flex-start;
@@ -982,7 +1049,7 @@
     @endphp
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="mobileSidebar">
         <div class="brand">
             <div class="brand-icon">
                 <i class="bi bi-bar-chart-line-fill"></i>
@@ -1053,9 +1120,17 @@
         </form>
     </aside>
 
+    <button type="button" class="sidebar-overlay" id="sidebarOverlay"
+            aria-label="Tutup menu navigasi" tabindex="-1"></button>
+
     <!-- KONTEN UTAMA -->
     <main class="main">
         <header class="header">
+            <button type="button" class="sidebar-toggle" id="sidebarToggle"
+                    aria-label="Buka menu navigasi" aria-controls="mobileSidebar"
+                    aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
             <div>
                 <h1>Manajemen Produk</h1>
                 <p class="header-description">
@@ -1352,6 +1427,38 @@
                 behavior: 'smooth',
                 block: 'center'
             });
+        });
+
+        // Sidebar hamburger hanya aktif pada layar HP.
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const mobileSidebar = document.getElementById('mobileSidebar');
+
+        function closeMobileSidebar() {
+            document.body.classList.remove('sidebar-open');
+            sidebarToggle?.setAttribute('aria-expanded', 'false');
+            sidebarToggle?.setAttribute('aria-label', 'Buka menu navigasi');
+        }
+
+        sidebarToggle?.addEventListener('click', function () {
+            const isOpen = document.body.classList.toggle('sidebar-open');
+            sidebarToggle.setAttribute('aria-expanded', String(isOpen));
+            sidebarToggle.setAttribute(
+                'aria-label',
+                isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'
+            );
+        });
+
+        sidebarOverlay?.addEventListener('click', closeMobileSidebar);
+
+        mobileSidebar?.querySelectorAll('.menu a').forEach(function (link) {
+            link.addEventListener('click', closeMobileSidebar);
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeMobileSidebar();
+            }
         });
     </script>
 </body>

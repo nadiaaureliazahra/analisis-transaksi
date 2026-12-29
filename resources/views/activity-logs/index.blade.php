@@ -176,6 +176,155 @@
 
         @media (max-width: 1100px) { .sidebar { width: 200px; } .main { margin-left: 200px; } .header { align-items: flex-start; flex-direction: column; } .header-right { width: 100%; justify-content: space-between; } .content, .header { padding: 24px; } }
         @media (max-width: 750px) { .sidebar { position: relative; width: 100%; height: auto; overflow: visible; } .main { margin-left: 0; } .content, .header { padding: 20px 16px; } .header-right, .user-profile { width: 100%; } .header-right { align-items: flex-start; flex-direction: column; } .search-form { width: 100%; } .search-form input { width: 100%; } }
+
+
+        /* RESPONSIVE MOBILE: sidebar desktop tetap, navigasi ponsel menjadi off-canvas */
+        .sidebar-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 9px;
+            background: rgba(255,255,255,.14);
+            color: #fff;
+            font-size: 23px;
+            cursor: pointer;
+        }
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                position: fixed;
+                inset: 0 auto 0 0;
+                z-index: 1001;
+                width: min(280px, 82vw);
+                height: 100dvh;
+                padding: 25px 18px;
+                overflow-y: auto;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                box-shadow: 8px 0 24px rgba(15,23,42,.18);
+            }
+            .sidebar.is-open {
+                transform: translateX(0);
+            }
+            .sidebar-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 1000;
+                display: block;
+                background: rgba(15,23,42,.48);
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transition: opacity .25s ease, visibility .25s ease;
+            }
+            .sidebar-overlay.is-visible {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+            }
+            .main {
+                width: 100%;
+                min-height: 100vh;
+                margin-left: 0;
+            }
+            .header {
+                align-items: flex-start;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 14px;
+                padding: 20px 16px;
+            }
+            .sidebar-toggle {
+                display: inline-flex;
+            }
+            .header > div:first-of-type {
+                flex: 1 1 calc(100% - 54px);
+                min-width: 0;
+            }
+            .header h1 {
+                margin-bottom: 6px;
+                font-size: clamp(21px, 5vw, 25px);
+                line-height: 1.25;
+            }
+            .header-description {
+                font-size: 13px;
+            }
+            .header-right {
+                width: 100%;
+                justify-content: flex-start;
+                padding-left: 0;
+            }
+            .user-profile {
+                width: 100%;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .user-avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 19px;
+            }
+            .user-information {
+                flex: 1;
+            }
+            .content {
+                padding: 18px 12px 24px;
+            }
+            .card {
+                border-radius: 13px;
+            }
+            .card-heading {
+                padding: 18px 16px;
+            }
+            .card-heading h2 {
+                font-size: 16px;
+            }
+            .card-heading p {
+                font-size: 12px;
+            }
+            .table-wrap {
+                -webkit-overflow-scrolling: touch;
+            }
+            table {
+                min-width: 720px;
+            }
+            th, td {
+                padding: 13px 14px;
+                font-size: 12px;
+            }
+            .pagination {
+                padding: 14px 12px;
+                overflow-x: auto;
+            }
+            .pagination nav {
+                justify-content: flex-start;
+                min-width: max-content;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .header {
+                padding: 18px 12px;
+            }
+            .content {
+                padding-right: 10px;
+                padding-left: 10px;
+            }
+            .user-name {
+                font-size: 13px;
+            }
+            .user-email {
+                font-size: 11px;
+            }
+        }
+
     </style>
 </head>
 @php
@@ -184,7 +333,7 @@
         ->value('theme') ?? 'light';
 @endphp
 <body class="{{ $appTheme === 'dark' ? 'dark-mode' : '' }}">
-    <aside class="sidebar">
+    <aside class="sidebar" id="appSidebar">
         <div class="brand">
             <div class="brand-icon"><i class="bi bi-bar-chart-line-fill"></i></div>
             <div class="brand-text">
@@ -223,8 +372,13 @@
         </form>
     </aside>
 
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <main class="main">
         <header class="header">
+            <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu navigasi" aria-controls="appSidebar" aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
             <div>
                 <h1>Riwayat Aktivitas</h1>
                 <p class="header-description">Pantau aktivitas yang dilakukan oleh anggota toko.</p>
@@ -289,5 +443,45 @@
             </div>
         </section>
     </main>
+
+    <script>
+        (() => {
+            const sidebar = document.getElementById('appSidebar');
+            const toggle = document.getElementById('sidebarToggle');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (!sidebar || !toggle || !overlay) return;
+
+            const mobileQuery = window.matchMedia('(max-width: 750px)');
+
+            function setSidebarOpen(open) {
+                const shouldOpen = Boolean(open) && mobileQuery.matches;
+                sidebar.classList.toggle('is-open', shouldOpen);
+                overlay.classList.toggle('is-visible', shouldOpen);
+                toggle.setAttribute('aria-expanded', String(shouldOpen));
+                toggle.setAttribute(
+                    'aria-label',
+                    shouldOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'
+                );
+                document.body.style.overflow = shouldOpen ? 'hidden' : '';
+            }
+
+            toggle.addEventListener('click', () => {
+                setSidebarOpen(!sidebar.classList.contains('is-open'));
+            });
+
+            overlay.addEventListener('click', () => setSidebarOpen(false));
+
+            sidebar.querySelectorAll('.menu a, .logout-button').forEach((item) => {
+                item.addEventListener('click', () => setSidebarOpen(false));
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') setSidebarOpen(false);
+            });
+
+            mobileQuery.addEventListener('change', () => setSidebarOpen(false));
+        })();
+    </script>
+
 </body>
 </html>

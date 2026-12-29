@@ -991,6 +991,177 @@
         body.dark-mode input::placeholder,
         body.dark-mode textarea::placeholder { color:#94A3B8 !important; opacity:1; }
 
+    
+        /* =====================================================
+           RESPONSIVE LAYOUT — EXPLORE POLA
+           Desktop mempertahankan ukuran dan identitas tampilan.
+           Tablet dan HP menyesuaikan konten agar tidak bertumpuk.
+        ===================================================== */
+        .sidebar-toggle {
+            display:none;
+            width:42px;
+            height:42px;
+            flex:0 0 42px;
+            align-items:center;
+            justify-content:center;
+            border:1px solid rgba(255,255,255,.35);
+            border-radius:10px;
+            background:rgba(255,255,255,.16);
+            color:#fff;
+            font-size:23px;
+            cursor:pointer;
+        }
+        .sidebar-overlay { display:none; }
+
+        @media (max-width:1100px) {
+            .content { padding:24px; }
+            .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .graph-layout { grid-template-columns:minmax(0,1fr); }
+            .graph-side { min-width:0; }
+            .ai-featured { grid-template-columns:minmax(0,1fr) minmax(170px,.7fr); }
+            .ai-more-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        }
+
+        @media (max-width:750px) {
+            html, body { max-width:100%; overflow-x:hidden; }
+            body.sidebar-open { overflow:hidden; }
+            .sidebar {
+                position:fixed;
+                inset:0 auto 0 0;
+                z-index:1001;
+                width:min(280px,85vw);
+                height:100dvh;
+                max-height:100dvh;
+                padding:22px 16px;
+                overflow-y:auto;
+                overscroll-behavior:contain;
+                transform:translateX(-105%);
+                transition:transform .25s ease;
+                box-shadow:12px 0 35px rgba(15,23,42,.22);
+            }
+            body.sidebar-open .sidebar { transform:translateX(0); }
+            .sidebar-overlay {
+                position:fixed;
+                inset:0;
+                z-index:1000;
+                display:block;
+                background:rgba(15,23,42,.48);
+                opacity:0;
+                visibility:hidden;
+                transition:opacity .25s ease,visibility .25s ease;
+            }
+            body.sidebar-open .sidebar-overlay { opacity:1; visibility:visible; }
+            .main { width:100%; min-width:0; margin-left:0; }
+            .header {
+                display:grid;
+                grid-template-columns:42px minmax(0,1fr);
+                align-items:start;
+                gap:12px;
+                padding:18px 16px;
+            }
+            .sidebar-toggle { display:inline-flex; }
+            .header > div:first-of-type { min-width:0; }
+            .header h1 { margin:1px 0 6px; font-size:22px; line-height:1.25; }
+            .header-description { font-size:12px; line-height:1.55; }
+            .header-right {
+                grid-column:1 / -1;
+                width:100%;
+                min-width:0;
+                justify-content:flex-start;
+                align-items:flex-start;
+                gap:10px;
+                margin-top:2px;
+            }
+            .user-profile { width:100%; min-width:0; align-items:flex-start; gap:10px; }
+            .user-avatar { width:38px; height:38px; font-size:18px; }
+            .user-name { font-size:13px; line-height:1.4; }
+            .user-email { font-size:11px; overflow-wrap:anywhere; }
+            .user-role { margin-top:6px; font-size:11px; }
+            .content { width:100%; padding:20px 14px 28px; }
+            .page-intro { margin-bottom:18px; }
+            .page-intro h2 { font-size:19px; line-height:1.35; }
+            .page-intro p { font-size:12px; line-height:1.7; }
+            .intro-meta { gap:7px; }
+            .intro-meta span { max-width:100%; white-space:normal; line-height:1.4; }
+            .cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin-bottom:18px; }
+            .stat-card { padding:15px; border-radius:12px; }
+            .stat-top { align-items:flex-start; gap:7px; margin-bottom:10px; }
+            .stat-label { font-size:11px; line-height:1.4; }
+            .stat-icon { width:34px; height:34px; border-radius:9px; font-size:16px; }
+            .stat-value { font-size:21px; }
+            .stat-note { font-size:10px; }
+            .panel,.table-panel,.ai-hub { margin-bottom:17px; border-radius:13px; }
+            .panel-header { align-items:flex-start; padding:16px; gap:10px; }
+            .panel-header-icon { width:35px; height:35px; font-size:16px; }
+            .panel-header h3,.table-toggle h3 { font-size:15px; line-height:1.4; }
+            .panel-header p,.table-toggle p { font-size:11px; }
+            .panel-body { padding:16px; }
+            .filter-grid { grid-template-columns:minmax(0,1fr); gap:14px; }
+            .field input,.field select { height:44px; }
+            .filter-actions { gap:8px; }
+            .filter-actions .btn { flex:1 1 130px; }
+            .notice { align-items:flex-start; font-size:11px; }
+            .learning-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+            .learning-item { padding:15px; }
+            .finding-card { padding:15px; }
+            .finding-rule { gap:8px; font-size:14px; }
+            .finding-rule span { padding:8px 9px; }
+            .metric-box { min-width:calc(50% - 6px); flex:1 1 125px; }
+            .graph-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
+            .graph-wrap { padding:6px; }
+            #relationshipGraph { width:100%; min-height:250px; height:auto; }
+            .graph-side { padding:14px; }
+            .table-toggle { align-items:flex-start; padding:15px; gap:9px; }
+            .table-toggle-main { min-width:0; align-items:flex-start; gap:9px; }
+            .toggle-icon { width:32px; height:32px; font-size:16px; }
+            .toggle-right { flex:0 0 auto; gap:5px; }
+            .table-content { padding:0 14px 16px; }
+            .table-toolbar { align-items:stretch; }
+            .search-input { width:100%; max-width:none; }
+            .table-wrap { max-width:100%; -webkit-overflow-scrolling:touch; }
+            table { min-width:740px; }
+            .ai-hub-hero { align-items:flex-start; padding:18px; gap:12px; }
+            .ai-hub-hero h3 { font-size:17px; line-height:1.35; }
+            .ai-hub-hero p { font-size:11px; }
+            .ai-hub-orbit { width:44px; height:44px; flex:0 0 44px; border-radius:13px; font-size:20px; }
+            .ai-hub-body { display:flex; flex-direction:column; gap:13px; padding:14px; }
+            .ai-section { min-width:0; padding:14px; }
+            .ai-section-head { gap:9px; }
+            .ai-section-head h4 { font-size:14px; line-height:1.4; }
+            .ai-featured { grid-template-columns:minmax(0,1fr); gap:13px; padding:14px; }
+            .ai-featured-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .ai-more-grid { grid-template-columns:minmax(0,1fr); }
+            .ai-explore-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+            .ai-explore-card { min-width:0; min-height:0; padding:12px; }
+            .ai-chat-suggestions { align-items:stretch; }
+            .ai-chat-suggestion { max-width:100%; }
+            .ai-chat-compose { align-items:flex-end; gap:7px; padding:10px; }
+            .ai-chat-compose textarea { font-size:12px; }
+            .ai-result-shared .ai-result-head { align-items:flex-start; padding:12px; }
+            .ai-result-shared .ai-result-body { padding:14px; }
+        }
+
+        @media (max-width:420px) {
+            .content { padding-right:12px; padding-left:12px; }
+            .cards { grid-template-columns:minmax(0,1fr); }
+            .stat-card { padding:16px; }
+            .ai-explore-grid { grid-template-columns:minmax(0,1fr); }
+            .ai-explore-card { display:flex; flex-direction:row; align-items:center; gap:11px; text-align:left; }
+            .ai-explore-icon { flex:0 0 36px; margin:0; }
+            .ai-explore-card strong { margin:0 0 3px; }
+            .ai-explore-card span:last-child { min-width:0; }
+            .ai-section-head { flex-direction:column; }
+            .metric-box { min-width:100%; }
+            .finding-label { flex-wrap:wrap; }
+            .finding-badge { margin-left:0; }
+            .ai-chat-message { max-width:94%; }
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            .sidebar,.sidebar-overlay { transition:none; }
+        }
+
     </style>
 </head>
 @php
@@ -999,7 +1170,7 @@
         ->value('theme') ?? 'light';
 @endphp
 <body class="{{ $appTheme === 'dark' ? 'dark-mode' : '' }}">
-<aside class="sidebar">
+<aside class="sidebar" id="appSidebar">
     <div class="brand">
         <div class="brand-icon">
             <i class="bi bi-bar-chart-line-fill"></i>
@@ -1076,8 +1247,12 @@
         </button>
     </form>
 </aside>
+<div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 <main class="main">
     <header class="header">
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu navigasi" aria-controls="appSidebar" aria-expanded="false">
+            <i class="bi bi-list"></i>
+        </button>
         <div><h1>Explore Pola</h1><p class="header-description">Jelajahi hubungan antarproduk dan pahami kebiasaan pembelian pelanggan.</p></div>
         <div class="header-right"><div class="user-profile">
             <div class="user-avatar"><i class="bi bi-person-fill"></i></div>
@@ -1695,5 +1870,52 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const toggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('appSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    if (!toggle || !sidebar || !overlay) return;
+
+    function openSidebar() {
+        document.body.classList.add('sidebar-open');
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.setAttribute('aria-label', 'Tutup menu navigasi');
+        toggle.innerHTML = '<i class="bi bi-x-lg"></i>';
+    }
+
+    function closeSidebar() {
+        document.body.classList.remove('sidebar-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Buka menu navigasi');
+        toggle.innerHTML = '<i class="bi bi-list"></i>';
+    }
+
+    toggle.addEventListener('click', function () {
+        if (document.body.classList.contains('sidebar-open')) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
+    });
+
+    overlay.addEventListener('click', closeSidebar);
+
+    sidebar.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', closeSidebar);
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeSidebar();
+    });
+
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 750) closeSidebar();
+    });
+});
+</script>
+
 </body>
 </html>

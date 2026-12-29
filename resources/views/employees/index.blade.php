@@ -873,6 +873,195 @@
             font-family: Arial, Helvetica, sans-serif;
         }
 
+    
+        /* RESPONSIVE MOBILE — SIDEBAR DAN KONTEN */
+        .sidebar-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 10px;
+            background: rgba(255,255,255,.16);
+            color: #fff;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay { display: none; }
+
+        @media (max-width: 750px) {
+            html, body {
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+
+            body.sidebar-open { overflow: hidden; }
+
+            .sidebar {
+                position: fixed;
+                inset: 0 auto 0 0;
+                z-index: 1001;
+                width: min(280px, 85vw);
+                height: 100dvh;
+                max-height: 100dvh;
+                padding: 22px 16px;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                transform: translateX(-105%);
+                transition: transform .25s ease;
+                box-shadow: 12px 0 35px rgba(15,23,42,.22);
+            }
+
+            body.sidebar-open .sidebar { transform: translateX(0); }
+
+            .sidebar-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 1000;
+                display: block;
+                background: rgba(15,23,42,.48);
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity .25s ease, visibility .25s ease;
+            }
+
+            body.sidebar-open .sidebar-overlay {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .main {
+                width: 100%;
+                min-width: 0;
+                margin-left: 0;
+            }
+
+            .header {
+                display: grid;
+                grid-template-columns: 42px minmax(0,1fr);
+                align-items: start;
+                gap: 12px;
+                padding: 18px 16px;
+            }
+
+            .sidebar-toggle { display: inline-flex; }
+
+            .header > div:first-of-type { min-width: 0; }
+
+            .header h1 {
+                margin: 1px 0 6px;
+                font-size: 22px;
+                line-height: 1.25;
+            }
+
+            .header-description {
+                font-size: 12px;
+                line-height: 1.55;
+            }
+
+            .header-right {
+                grid-column: 1 / -1;
+                width: 100%;
+                min-width: 0;
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .search-form {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .search-form input { width: 100%; }
+
+            .user-profile {
+                width: 100%;
+                min-width: 0;
+                align-items: flex-start;
+            }
+
+            .user-information { min-width: 0; }
+            .user-name, .user-email { overflow-wrap: anywhere; }
+
+            .content {
+                width: 100%;
+                padding: 20px 14px 28px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+                margin-bottom: 18px;
+            }
+
+            .page-heading h2 {
+                font-size: 19px;
+                line-height: 1.35;
+            }
+
+            .page-heading p {
+                font-size: 12px;
+                line-height: 1.65;
+            }
+
+            .stats {
+                grid-template-columns: minmax(0,1fr);
+                gap: 12px;
+                margin-bottom: 18px;
+            }
+
+            .stat-card { padding: 18px; }
+            .stat-value { font-size: 25px; }
+
+            .table-card { border-radius: 13px; }
+            .table-heading { padding: 16px; }
+            .table-heading h3 { font-size: 15px; }
+            .table-heading p { font-size: 11px; }
+
+            .toolbar {
+                align-items: stretch;
+                flex-direction: column;
+                gap: 10px;
+                padding: 14px 16px;
+            }
+
+            .employee-search {
+                width: 100%;
+                max-width: none;
+            }
+
+            .table-meta {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 13px 16px;
+                font-size: 11px;
+            }
+
+            .table-wrapper {
+                max-width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            table { min-width: 700px; }
+
+            .table-footer { padding: 13px 16px; }
+        }
+
+        @media (max-width: 380px) {
+            .content { padding-right: 12px; padding-left: 12px; }
+            .header { padding-right: 13px; padding-left: 13px; }
+            .user-avatar { width: 38px; height: 38px; font-size: 18px; }
+            .stat-card { padding: 15px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sidebar, .sidebar-overlay { transition: none; }
+        }
+
     </style>
 </head>
 
@@ -885,7 +1074,7 @@
 <body class="{{ $appTheme === 'dark' ? 'dark-mode' : '' }}">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="appSidebar">
 
         <div class="brand">
             <div class="brand-icon">
@@ -961,11 +1150,17 @@
 
     </aside>
 
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
     <!-- KONTEN UTAMA -->
     <main class="main">
 
         <!-- HEADER -->
         <header class="header">
+
+            <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu navigasi" aria-controls="appSidebar" aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
 
             <div>
                 <h1>Manajemen Karyawan</h1>
@@ -1315,6 +1510,51 @@
 
             });
 
+        });
+    </script>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('appSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            if (!toggle || !sidebar || !overlay) return;
+
+            function openSidebar() {
+                document.body.classList.add('sidebar-open');
+                toggle.setAttribute('aria-expanded', 'true');
+                toggle.setAttribute('aria-label', 'Tutup menu navigasi');
+                toggle.innerHTML = '<i class="bi bi-x-lg"></i>';
+            }
+
+            function closeSidebar() {
+                document.body.classList.remove('sidebar-open');
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.setAttribute('aria-label', 'Buka menu navigasi');
+                toggle.innerHTML = '<i class="bi bi-list"></i>';
+            }
+
+            toggle.addEventListener('click', function () {
+                document.body.classList.contains('sidebar-open')
+                    ? closeSidebar()
+                    : openSidebar();
+            });
+
+            overlay.addEventListener('click', closeSidebar);
+
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', closeSidebar);
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') closeSidebar();
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 750) closeSidebar();
+            });
         });
     </script>
 
