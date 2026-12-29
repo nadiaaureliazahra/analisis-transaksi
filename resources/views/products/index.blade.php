@@ -1035,6 +1035,76 @@
         }
 
     </style>
+
+<style id="mobile-header-standardization">
+.header .header-store-name { display: none; }
+@media (max-width: 750px) {
+  .header {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    min-height: 0 !important;
+    padding: 18px 16px 20px !important;
+  }
+  .header > .sidebar-toggle {
+    position: static !important;
+    inset: auto !important;
+    order: 0 !important;
+    display: inline-flex !important;
+    flex: 0 0 42px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .header > div:not(.header-right) {
+    order: 1 !important;
+    flex: 1 1 calc(100% - 54px) !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .header > .header-right {
+    order: 2 !important;
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 2px 0 0 !important;
+    justify-content: flex-start !important;
+  }
+  .header h1 {
+    margin: 0 0 5px !important;
+    font-size: 23px !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere;
+  }
+  .header .header-description {
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+  }
+  .header .header-store-name {
+    display: block !important;
+    margin: 6px 0 0 !important;
+    color: rgba(255,255,255,.96) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    overflow-wrap: anywhere;
+  }
+  .header .user-profile {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+</style>
+
 </head>
 
 @php
@@ -1136,6 +1206,7 @@
                 <p class="header-description">
                     Kelola daftar produk untuk pencatatan transaksi.
                 </p>
+                <p class="header-store-name">Toko: {{ Auth::user()->store?->name ?? 'Belum terhubung ke toko' }}</p>
             </div>
 
             <div class="header-right">
@@ -1429,37 +1500,38 @@
             });
         });
 
-        // Sidebar hamburger hanya aktif pada layar HP.
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        const sidebarOverlay = document.getElementById('sidebarOverlay');
-        const mobileSidebar = document.getElementById('mobileSidebar');
+        </script>
 
-        function closeMobileSidebar() {
-            document.body.classList.remove('sidebar-open');
-            sidebarToggle?.setAttribute('aria-expanded', 'false');
-            sidebarToggle?.setAttribute('aria-label', 'Buka menu navigasi');
-        }
+<script id="mobile-sidebar-handler">
+document.addEventListener('DOMContentLoaded', function () {
+  const toggle = document.getElementById('sidebarToggle');
+  const sidebar = document.getElementById('mobileSidebar') || document.getElementById('appSidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  if (!toggle || !sidebar || !overlay) return;
+  const mobile = window.matchMedia('(max-width: 750px)');
+  function setOpen(open) {
+    const active = Boolean(open) && mobile.matches;
+    document.body.classList.toggle('sidebar-open', active);
+    sidebar.classList.toggle('is-open', active);
+    overlay.classList.toggle('is-visible', active);
+    toggle.setAttribute('aria-expanded', String(active));
+    toggle.setAttribute('aria-label', active ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+    toggle.innerHTML = active ? '<i class="bi bi-x-lg"></i>' : '<i class="bi bi-list"></i>' ;
+    document.body.style.overflow = active ? 'hidden' : '';
+  }
+  toggle.addEventListener('click', function () {
+    setOpen(!document.body.classList.contains('sidebar-open') && !sidebar.classList.contains('is-open'));
+  });
+  overlay.addEventListener('click', function () { setOpen(false); });
+  sidebar.querySelectorAll('a, button.logout-button').forEach(function (item) {
+    item.addEventListener('click', function () { setOpen(false); });
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') setOpen(false);
+  });
+  mobile.addEventListener('change', function () { setOpen(false); });
+});
+</script>
 
-        sidebarToggle?.addEventListener('click', function () {
-            const isOpen = document.body.classList.toggle('sidebar-open');
-            sidebarToggle.setAttribute('aria-expanded', String(isOpen));
-            sidebarToggle.setAttribute(
-                'aria-label',
-                isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'
-            );
-        });
-
-        sidebarOverlay?.addEventListener('click', closeMobileSidebar);
-
-        mobileSidebar?.querySelectorAll('.menu a').forEach(function (link) {
-            link.addEventListener('click', closeMobileSidebar);
-        });
-
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                closeMobileSidebar();
-            }
-        });
-    </script>
 </body>
 </html>

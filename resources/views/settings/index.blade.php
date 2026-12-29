@@ -857,6 +857,76 @@
         }
 
     </style>
+
+<style id="mobile-header-standardization">
+.header .header-store-name { display: none; }
+@media (max-width: 750px) {
+  .header {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    min-height: 0 !important;
+    padding: 18px 16px 20px !important;
+  }
+  .header > .sidebar-toggle {
+    position: static !important;
+    inset: auto !important;
+    order: 0 !important;
+    display: inline-flex !important;
+    flex: 0 0 42px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .header > div:not(.header-right) {
+    order: 1 !important;
+    flex: 1 1 calc(100% - 54px) !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .header > .header-right {
+    order: 2 !important;
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 2px 0 0 !important;
+    justify-content: flex-start !important;
+  }
+  .header h1 {
+    margin: 0 0 5px !important;
+    font-size: 23px !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere;
+  }
+  .header .header-description {
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+  }
+  .header .header-store-name {
+    display: block !important;
+    margin: 6px 0 0 !important;
+    color: rgba(255,255,255,.96) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    overflow-wrap: anywhere;
+  }
+  .header .user-profile {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+</style>
+
 </head>
 
 <body class="{{ $settings->theme === 'dark' ? 'dark-mode' : '' }}">
@@ -946,6 +1016,7 @@
                 <p class="header-description">
                     Kelola tampilan aplikasi dan informasi toko Anda.
                 </p>
+                <p class="header-store-name">Toko: {{ Auth::user()->store?->name ?? 'Belum terhubung ke toko' }}</p>
             </div>
 
             <div class="header-right">
