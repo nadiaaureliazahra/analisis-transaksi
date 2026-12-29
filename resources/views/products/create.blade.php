@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,19 +9,15 @@
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: Arial, sans-serif;
-            background: #f5f6fa;
+            background: #f5f6fb;
             color: #1e293b;
         }
 
-        /* SIDEBAR: disamakan dengan Dashboard */
+        /* SIDEBAR */
         .sidebar {
             width: 220px;
             height: 100vh;
@@ -45,6 +40,22 @@
             margin-bottom: 20px;
             font-size: 19px;
             font-weight: bold;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            line-height: 1.35;
+        }
+
+        .brand-store-name {
+            margin-top: 3px;
+            color: #a5b4fc;
+            font-size: 11px;
+            font-weight: 400;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
         }
 
         .brand-icon {
@@ -128,30 +139,84 @@
             font-size: 18px;
         }
 
+        /* KONTEN UTAMA */
         .main {
-            margin-left: 220px;
             min-height: 100vh;
+            margin-left: 220px;
+            min-width: 0;
         }
 
+        /* HEADER */
         .header {
-            background: linear-gradient(120deg, #4f46e5, #7c3aed);
-            color: white;
-            padding: 28px 35px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            gap: 20px;
+            justify-content: space-between;
+            gap: 25px;
+            padding: 28px 35px;
+            color: white;
+            background: linear-gradient(115deg, #7654f6 0%, #535ce8 52%, #3189ed 100%);
+        }
+
+        .sidebar-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, .35);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .14);
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay {
+            display: none;
         }
 
         .header h1 {
-            font-size: 26px;
-            margin-bottom: 8px;
+            margin-bottom: 9px;
+            font-size: 27px;
         }
 
-        .header p {
-            color: #e0e7ff;
+        .header-description {
+            color: #e8eaff;
             font-size: 14px;
             line-height: 1.6;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        .search-form {
+            display: flex;
+            min-width: 210px;
+            overflow: hidden;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .search-form input {
+            width: 180px;
+            min-width: 0;
+            padding: 11px 12px;
+            border: 0;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .search-form button {
+            padding: 0 12px;
+            border: 0;
+            background: white;
+            color: #64748b;
+            cursor: pointer;
         }
 
         .user-profile {
@@ -164,58 +229,601 @@
         .user-avatar {
             width: 44px;
             height: 44px;
-            flex-shrink: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.2);
             display: flex;
+            flex-shrink: 0;
             align-items: center;
             justify-content: center;
+            border-radius: 50%;
+            background: rgba(255,255,255,.2);
             font-size: 21px;
         }
 
+        .user-information { min-width: 0; }
+
         .user-name {
+            margin-bottom: 5px;
             font-size: 14px;
             font-weight: bold;
-            margin-bottom: 5px;
             overflow-wrap: anywhere;
         }
 
         .user-email {
-            font-size: 12px;
             color: #e0e7ff;
+            font-size: 12px;
             overflow-wrap: anywhere;
         }
 
+        .user-role {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            width: fit-content;
+            margin-top: 7px;
+            padding: 5px 11px;
+            border: 1px solid #ddd6fe;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #4338ca;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: .15px;
+            box-shadow: 0 2px 6px rgba(31, 41, 55, .12);
+        }
+
+        .user-role::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            flex: 0 0 7px;
+            border-radius: 50%;
+            background: #4f46e5;
+        }
+
+        /* AREA PRODUK */
         .content {
+            width: 100%;
+            max-width: 1800px;
+            margin: 0 auto;
             padding: 30px 35px;
-            max-width: 1100px;
         }
 
-        .breadcrumb {
-            font-size: 13px;
-            color: #64748b;
-            margin-bottom: 24px;
-        }
-
-        .page-heading {
-            margin-bottom: 22px;
-        }
-
-        .page-heading h2 {
-            font-size: 21px;
+        .section-title {
             margin-bottom: 8px;
+            font-size: 21px;
         }
 
-        .page-heading p {
-            font-size: 14px;
+        .section-description {
+            margin-bottom: 22px;
             color: #64748b;
-            line-height: 1.6;
+            font-size: 13px;
+            line-height: 1.7;
         }
 
+        .alert-success {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            margin-bottom: 22px;
+            border: 1px solid #bbf7d0;
+            border-radius: 9px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 13px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background .2s, transform .2s;
+        }
+
+        .btn-primary { background: #5146e5; color: white; }
+        .btn-primary:hover { background: #4338ca; }
+
+        /* RESPONSIVE */
+        @media (max-width: 1100px) {
+            .sidebar { width: 200px; }
+            .main { margin-left: 200px; }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .content, .header { padding: 24px; }
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                position: fixed;
+                inset: 0 auto 0 0;
+                z-index: 1001;
+                width: 220px;
+                max-width: 85vw;
+                height: 100vh;
+                height: 100dvh;
+                overflow-y: auto;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                box-shadow: 12px 0 30px rgba(15, 23, 42, .18);
+            }
+
+            body.sidebar-open {
+                overflow: hidden;
+            }
+
+            body.sidebar-open .sidebar {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 1000;
+                display: block;
+                border: 0;
+                background: rgba(15, 23, 42, .48);
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity .25s ease, visibility .25s ease;
+            }
+
+            body.sidebar-open .sidebar-overlay {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .sidebar-toggle {
+                position: absolute;
+                top: 18px;
+                right: 16px;
+                display: inline-flex;
+            }
+
+            .header {
+                position: relative;
+                padding: 20px 16px;
+            }
+
+            .header > div:first-child {
+                max-width: calc(100% - 52px);
+            }
+
+            .main { margin-left: 0; }
+            .content { padding: 20px 16px; }
+
+            .header-right {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .search-form { width: 100%; }
+            .search-form input { width: 100%; }
+            .user-profile { width: 100%; }
+
+            .stats { grid-template-columns: minmax(0, 1fr); }
+
+            .toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .search-product, .category-select, .toolbar > .btn {
+                width: 100%;
+            }
+
+            .actions { flex-wrap: wrap; }
+        }
+    
+        /* ===== DARK MODE: mengikuti tema yang tersimpan di Pengaturan ===== */
+        body.dark-mode {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .content {
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .breadcrumb,
+        body.dark-mode .page-heading p,
+        body.dark-mode .stat-label,
+        body.dark-mode .table-heading p,
+        body.dark-mode .table-meta,
+        body.dark-mode .table-footer,
+        body.dark-mode .empty-state p,
+        body.dark-mode .product-description,
+        body.dark-mode .text-muted {
+            color: #94a3b8;
+        }
+
+        body.dark-mode .page-heading h2,
+        body.dark-mode .table-heading h3,
+        body.dark-mode .stat-value,
+        body.dark-mode .table-meta strong,
+        body.dark-mode .empty-state h3,
+        body.dark-mode .product-name {
+            color: #f1f5f9;
+        }
+
+        body.dark-mode .stat-card,
+        body.dark-mode .table-card,
+        body.dark-mode .product-card,
+        body.dark-mode .form-card,
+        body.dark-mode .modal-content {
+            background: #1e293b;
+            border-color: #334155;
+            box-shadow: 0 5px 22px rgba(0, 0, 0, .18);
+        }
+
+        body.dark-mode .table-heading,
+        body.dark-mode .table-footer,
+        body.dark-mode td,
+        body.dark-mode .product-line + .product-line {
+            border-color: #334155;
+        }
+
+        body.dark-mode th {
+            background: #263449;
+            color: #cbd5e1;
+        }
+
+        body.dark-mode td {
+            color: #e2e8f0;
+        }
+
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-color: #475569;
+        }
+
+        body.dark-mode input::placeholder,
+        body.dark-mode textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        body.dark-mode .quantity-badge,
+        body.dark-mode .saved-label {
+            background: #312e55;
+            color: #c4b5fd;
+            border-color: #4c4580;
+        }
+
+        body.dark-mode .btn-edit {
+            background: #312e55;
+            color: #c4b5fd;
+        }
+
+        body.dark-mode .btn-delete {
+            background: #4c2632;
+            color: #fda4af;
+        }
+
+        body.dark-mode .empty-icon,
+        body.dark-mode .stat-icon {
+            background: #312e55;
+            color: #c4b5fd;
+        }
+
+        body.dark-mode .alert-success {
+            background: #123329;
+            border-color: #166534;
+            color: #bbf7d0;
+        }
+
+        body.dark-mode .no-results {
+            color: #94a3b8;
+        }
+
+        body.dark-mode .product-image,
+        body.dark-mode .image-placeholder {
+            background: #263449;
+            border-color: #475569;
+        }
+
+        body.dark-mode .search-form {
+            background: #1e293b;
+        }
+
+        body.dark-mode .search-form input,
+        body.dark-mode .search-form button {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+    
+        /* ===== PENYEMPURNAAN DARK MODE: hilangkan bidang putih yang tersisa ===== */
+        body.dark-mode .card,
+        body.dark-mode .table-card {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+
+        body.dark-mode .card-title,
+        body.dark-mode .card-description,
+        body.dark-mode .table-heading p,
+        body.dark-mode .muted {
+            color: #94a3b8 !important;
+        }
+
+        body.dark-mode .card-value,
+        body.dark-mode .card h3,
+        body.dark-mode .card strong,
+        body.dark-mode .table-heading h3,
+        body.dark-mode .product-name {
+            color: #f1f5f9 !important;
+        }
+
+        body.dark-mode table,
+        body.dark-mode thead,
+        body.dark-mode tbody,
+        body.dark-mode tbody tr,
+        body.dark-mode tbody td {
+            background-color: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+
+        body.dark-mode th {
+            background-color: #263449 !important;
+            color: #cbd5e1 !important;
+            border-color: #334155 !important;
+        }
+
+        body.dark-mode td {
+            border-color: #334155 !important;
+        }
+
+        body.dark-mode tbody tr:hover,
+        body.dark-mode tbody tr:hover td {
+            background-color: #27364b !important;
+        }
+
+        body.dark-mode .table-heading {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+
+        body.dark-mode .table-footer {
+            background: #1e293b !important;
+            color: #94a3b8 !important;
+            border-color: #334155 !important;
+        }
+
+        body.dark-mode .search-form,
+        body.dark-mode .search-form input,
+        body.dark-mode .search-form button,
+        body.dark-mode select,
+        body.dark-mode input:not([type="checkbox"]):not([type="radio"]),
+        body.dark-mode textarea {
+            background-color: #0f172a !important;
+            color: #e2e8f0 !important;
+            border-color: #475569 !important;
+        }
+
+        body.dark-mode .search-form input::placeholder,
+        body.dark-mode input::placeholder,
+        body.dark-mode textarea::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        body.dark-mode .category-label {
+            background: #312e55 !important;
+            color: #c4b5fd !important;
+        }
+
+        body.dark-mode .badge {
+            background: #123d32 !important;
+            color: #86efac !important;
+        }
+
+        body.dark-mode .badge-low {
+            background: #4c2632 !important;
+            color: #fda4af !important;
+        }
+
+        body.dark-mode .btn-edit {
+            background: #312e55 !important;
+            color: #c4b5fd !important;
+        }
+
+        body.dark-mode .btn-delete {
+            background: #4c2632 !important;
+            color: #fda4af !important;
+        }
+
+        body.dark-mode .empty,
+        body.dark-mode .empty-state {
+            background: #1e293b !important;
+            color: #94a3b8 !important;
+        }
+
+        body.dark-mode .modal-content,
+        body.dark-mode .modal-body,
+        body.dark-mode .modal-header,
+        body.dark-mode .modal-footer {
+            background: #1e293b !important;
+            color: #e2e8f0 !important;
+            border-color: #334155 !important;
+        }
+
+        body.dark-mode label {
+            color: #cbd5e1;
+        }
+
+
+        /* Toolbar pencarian dan filter: samakan seluruh bidang dengan tema gelap */
+        body.dark-mode .toolbar .search-product {
+            background: #0f172a !important;
+            border-color: #475569 !important;
+            color: #cbd5e1 !important;
+        }
+
+        body.dark-mode .toolbar .search-product i {
+            color: #94a3b8 !important;
+        }
+
+        body.dark-mode .toolbar .search-product input,
+        body.dark-mode .toolbar .search-product input[type="search"] {
+            background: #0f172a !important;
+            color: #f1f5f9 !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        body.dark-mode .toolbar .search-product input::placeholder {
+            color: #94a3b8 !important;
+            opacity: 1;
+        }
+
+        body.dark-mode .toolbar .category-select {
+            background: #0f172a !important;
+            color: #e2e8f0 !important;
+            border-color: #475569 !important;
+        }
+
+        body.dark-mode .toolbar .category-select option {
+            background: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+
+    
+
+        /* ===== TIPOGRAFI SERAGAM: gunakan keluarga font yang sama pada seluruh elemen ===== */
+        html,
+        body,
+        body button,
+        body input,
+        body select,
+        body textarea {
+            font-family: Arial, sans-serif;
+        }
+
+        /* ===== DARK MODE: KONTRAS TEKS DIPERKUAT SECARA MENYELURUH ===== */
+        body.dark-mode {
+            color: #f1f5f9 !important;
+        }
+
+        /* Teks utama, judul, angka, dan isi tabel */
+        body.dark-mode .content,
+        body.dark-mode .section-title,
+        body.dark-mode .table-heading h3,
+        body.dark-mode .card-value,
+        body.dark-mode .card h3,
+        body.dark-mode .card strong,
+        body.dark-mode .product-name,
+        body.dark-mode td,
+        body.dark-mode label,
+        body.dark-mode .empty,
+        body.dark-mode .empty-state h3 {
+            color: #f8fafc !important;
+        }
+
+        /* Teks sekunder, deskripsi, metadata, dan keterangan */
+        body.dark-mode .section-description,
+        body.dark-mode .card-title,
+        body.dark-mode .card-note,
+        body.dark-mode .table-heading p,
+        body.dark-mode .table-footer,
+        body.dark-mode .muted,
+        body.dark-mode .empty-state p,
+        body.dark-mode .empty-state,
+        body.dark-mode .no-results,
+        body.dark-mode .text-muted,
+        body.dark-mode small,
+        body.dark-mode .table-meta,
+        body.dark-mode .product-description {
+            color: #dbe4f0 !important;
+        }
+
+        /* Header tabel dibuat lebih terang agar mudah dibedakan dari isi tabel */
+        body.dark-mode th {
+            color: #f1f5f9 !important;
+        }
+
+        /* Placeholder dan teks kontrol formulir */
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea,
+        body.dark-mode .search-product input,
+        body.dark-mode .search-form input {
+            color: #f8fafc !important;
+            caret-color: #ffffff;
+        }
+
+        body.dark-mode input::placeholder,
+        body.dark-mode textarea::placeholder,
+        body.dark-mode .search-form input::placeholder,
+        body.dark-mode .toolbar .search-product input::placeholder {
+            color: #cbd5e1 !important;
+            opacity: 1;
+        }
+
+        body.dark-mode .search-product i,
+        body.dark-mode .empty i {
+            color: #e2e8f0 !important;
+        }
+
+        /* Pertahankan warna teks semantik pada badge dan tombol agar tetap terbaca */
+        body.dark-mode .category-label {
+            color: #ddd6fe !important;
+        }
+
+        body.dark-mode .badge {
+            color: #bbf7d0 !important;
+        }
+
+        body.dark-mode .badge-low {
+            color: #fecdd3 !important;
+        }
+
+        body.dark-mode .btn-edit {
+            color: #ddd6fe !important;
+        }
+
+        body.dark-mode .btn-delete {
+            color: #fecdd3 !important;
+        }
+
+        /* Sidebar dan header memiliki palet tersendiri; pertahankan teks putihnya */
+        body.dark-mode .sidebar,
+        body.dark-mode .header {
+            color: #ffffff;
+        }
+
+        body.dark-mode .user-role {
+            background: #ffffff !important;
+            color: #4338ca !important;
+        }
+
+
+        /* ===== FORM TAMBAH PRODUK ===== */
         .form-card {
             background: white;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
+            border: 1px solid #e7e9f2;
+            border-radius: 16px;
+            box-shadow: 0 5px 22px rgba(35, 40, 90, .035);
             overflow: hidden;
         }
 
@@ -334,345 +942,197 @@
             flex-wrap: wrap;
         }
 
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 11px 16px;
-            border: none;
-            border-radius: 7px;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            background: #4f46e5;
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #4338ca;
-        }
-
-        .btn-secondary {
-            background: #e5e7eb;
-            color: #374151;
-        }
-
-        .btn-secondary:hover {
-            background: #d1d5db;
-        }
+        .btn { font-weight: bold; }
+        .btn-secondary { background: #e5e7eb; color: #374151; }
+        .btn-secondary:hover { background: #d1d5db; }
 
         @media (max-width: 750px) {
-            .sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-            }
-
-            .main {
-                margin-left: 0;
-            }
-
-            .header {
-                flex-direction: column;
-                align-items: flex-start;
-                padding: 24px 20px;
-            }
-
-            .content {
-                padding: 22px 18px;
-            }
-
-            .form-card-heading,
-            .form-body {
-                padding: 20px;
-            }
-        }
-
-        /* Penyesuaian khusus perangkat mobile; aturan desktop di atas tetap dipertahankan. */
-        .mobile-menu-toggle,
-        .mobile-sidebar-backdrop {
-            display: none;
-        }
-
-        .header-title {
-            min-width: 0;
-        }
-
-        @media (max-width: 750px) {
-            body {
-                overflow-x: hidden;
-            }
-
-            .sidebar {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: min(280px, 82vw);
-                height: 100dvh;
-                z-index: 1001;
-                transform: translateX(-100%);
-                transition: transform .25s ease;
-                overflow-y: auto;
-                padding: 22px 16px;
-            }
-
-            .sidebar.mobile-open {
-                transform: translateX(0);
-            }
-
-            .mobile-sidebar-backdrop {
-                display: block;
-                position: fixed;
-                inset: 0;
-                z-index: 1000;
-                background: rgba(15, 23, 42, .48);
-                opacity: 0;
-                visibility: hidden;
-                transition: opacity .2s ease, visibility .2s ease;
-            }
-
-            .mobile-sidebar-backdrop.visible {
-                opacity: 1;
-                visibility: visible;
-            }
-
-            .main {
-                margin-left: 0;
-                width: 100%;
-                min-width: 0;
-            }
-
-            .header {
-                display: grid;
-                grid-template-columns: 38px minmax(0, 1fr) minmax(100px, 34%);
-                align-items: center;
-                column-gap: 10px;
-                row-gap: 0;
-                min-height: 112px;
-                padding: 17px 14px;
-            }
-
-            .mobile-menu-toggle {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                width: 38px;
-                height: 38px;
-                padding: 0;
-                border: 1px solid rgba(255,255,255,.28);
-                border-radius: 9px;
-                background: rgba(255,255,255,.14);
-                color: #fff;
-                font-size: 23px;
-                cursor: pointer;
-                flex-shrink: 0;
-            }
-
-            .header-title h1 {
-                margin: 0 0 5px;
-                font-size: 17px;
-                line-height: 1.25;
-                overflow-wrap: anywhere;
-            }
-
-            .header-title p {
-                margin: 0;
-                font-size: 11px;
-                line-height: 1.4;
-            }
-
-            .user-profile {
-                min-width: 0;
-                justify-content: flex-end;
-                gap: 7px;
-                text-align: right;
-            }
-
-            .user-avatar {
-                display: none;
-            }
-
-            .user-details {
-                min-width: 0;
-                max-width: 100%;
-            }
-
-            .user-name {
-                margin: 0 0 3px;
-                font-size: 11px;
-                line-height: 1.3;
-                overflow-wrap: anywhere;
-            }
-
-            .user-email {
-                font-size: 9px;
-                line-height: 1.3;
-                overflow-wrap: anywhere;
-            }
-
-            .content {
-                width: 100%;
-                padding: 18px 14px 24px;
-            }
-
-            .breadcrumb {
-                margin-bottom: 18px;
-                font-size: 11px;
-                line-height: 1.5;
-                overflow-wrap: anywhere;
-            }
-
-            .page-heading {
-                margin-bottom: 17px;
-            }
-
-            .page-heading h2 {
-                font-size: 18px;
-                line-height: 1.3;
-            }
-
-            .page-heading p {
-                font-size: 12px;
-                line-height: 1.5;
-            }
-
-            .form-card {
-                border-radius: 10px;
-            }
-
-            .form-card-heading {
-                gap: 10px;
-                padding: 15px;
-            }
-
-            .heading-icon {
-                width: 36px;
-                height: 36px;
-                font-size: 18px;
-            }
-
-            .form-card-heading h3 {
-                font-size: 15px;
-            }
-
-            .form-card-heading p {
-                font-size: 11px;
-            }
-
-            .form-body {
-                padding: 16px;
-            }
-
-            .form-group {
-                margin-bottom: 17px;
-            }
-
-            .form-group label {
-                font-size: 12px;
-                margin-bottom: 7px;
-            }
-
+            .form-card-heading { gap: 10px; padding: 15px; }
+            .heading-icon { width: 36px; height: 36px; font-size: 18px; }
+            .form-card-heading h3 { font-size: 15px; }
+            .form-card-heading p { font-size: 11px; }
+            .form-body { padding: 16px; }
+            .form-group { margin-bottom: 17px; }
             .form-group input,
-            .form-group select,
-            .form-group textarea {
-                min-height: 44px;
-                padding: 11px 12px;
-                font-size: 16px;
-            }
-
-            .form-group textarea {
-                min-height: 100px;
-            }
-
-            .form-group small,
-            .error {
-                font-size: 11px;
-            }
-
-            .form-actions {
-                justify-content: stretch;
-                gap: 8px;
-                padding-top: 16px;
-            }
-
-            .form-actions .btn {
-                flex: 1 1 130px;
-                min-height: 42px;
-                padding: 10px 12px;
-                font-size: 12px;
-            }
+            .form-group textarea { min-height: 44px; font-size: 16px; }
+            .form-group textarea { min-height: 100px; }
+            .form-actions { gap: 8px; padding-top: 16px; }
+            .form-actions .btn { flex: 1 1 130px; min-height: 42px; }
         }
 
-        @media (max-width: 360px) {
-            .header {
-                grid-template-columns: 34px minmax(0, 1fr) minmax(86px, 33%);
-                column-gap: 7px;
-                padding-inline: 10px;
-            }
-
-            .mobile-menu-toggle {
-                width: 34px;
-                height: 36px;
-            }
-
-            .header-title h1 {
-                font-size: 15px;
-            }
-
-            .header-title p {
-                font-size: 10px;
-            }
-
-            .user-name {
-                font-size: 10px;
-            }
-
-            .user-email {
-                font-size: 8px;
-            }
-
-            .content {
-                padding-inline: 11px;
-            }
-
-            .form-body {
-                padding: 13px;
-            }
-
-            .form-actions .btn {
-                flex-basis: 100%;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .sidebar,
-            .mobile-sidebar-backdrop {
-                transition: none;
-            }
-        }
-
+        body.dark-mode .form-card-heading,
+        body.dark-mode .form-actions { border-color: #334155; }
+        body.dark-mode .form-card-heading h3 { color: #f8fafc; }
+        body.dark-mode .form-card-heading p,
+        body.dark-mode .form-group small { color: #dbe4f0 !important; }
+        body.dark-mode .heading-icon { background: #312e55; color: #c4b5fd; }
+        body.dark-mode .btn-secondary { background: #334155; color: #f1f5f9; }
+        body.dark-mode .alert-error { background: #4c2632; color: #fecdd3; }
+        body.dark-mode .error,
+        body.dark-mode .required { color: #fda4af; }
     </style>
+
+<style id="mobile-header-standardization">
+@media (max-width: 750px) {
+  .header {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    column-gap: 14px !important;
+    min-height: 142px !important;
+    padding: 16px 18px !important;
+  }
+  .header > .sidebar-toggle {
+    position: static !important;
+    inset: auto !important;
+    order: 0 !important;
+    display: inline-flex !important;
+    flex: 0 0 36px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 19px !important;
+  }
+  .header > div:not(.header-right) {
+    order: 1 !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .header > .header-right {
+    order: 2 !important;
+    display: flex !important;
+    flex: 0 1 35% !important;
+    width: 35% !important;
+    min-width: 0 !important;
+    max-width: 35% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    justify-content: flex-end !important;
+    align-self: center !important;
+  }
+  .header h1 {
+    margin: 0 0 5px !important;
+    font-family: inherit !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -.2px !important;
+    overflow-wrap: anywhere !important;
+  }
+  .header .header-description {
+    margin: 0 !important;
+    max-width: 100% !important;
+    font-family: inherit !important;
+    font-size: 10.5px !important;
+    font-weight: 400 !important;
+    line-height: 1.4 !important;
+    overflow-wrap: anywhere !important;
+  }
+  .header .user-profile {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 0 !important;
+  }
+  .header .user-avatar { display: none !important; }
+  .header .user-information,
+  .header .user-profile > div:last-child {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 3px !important;
+    text-align: right !important;
+  }
+  .header .user-name {
+    max-width: 100% !important;
+    margin: 0 !important;
+    font-family: inherit !important;
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .header .user-email {
+    max-width: 100% !important;
+    margin: 0 !important;
+    font-family: inherit !important;
+    font-size: 9px !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .header .user-role {
+    display: inline-flex !important;
+    align-self: flex-end !important;
+    flex: 0 0 auto !important;
+    width: fit-content !important;
+    max-width: max-content !important;
+    margin: 3px 0 0 !important;
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    font-family: inherit !important;
+    font-size: 9px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+}
+@media (max-width: 390px) {
+  .header { column-gap: 10px !important; padding-left: 12px !important; padding-right: 12px !important; }
+  .header > .sidebar-toggle { flex-basis: 34px !important; width: 34px !important; height: 34px !important; }
+  .header > .header-right { flex-basis: 34% !important; width: 34% !important; max-width: 34% !important; }
+  .header h1 { font-size: 15px !important; }
+  .header .header-description { font-size: 9.5px !important; }
+  .header .user-name { font-size: 9.5px !important; }
+  .header .user-email { font-size: 8px !important; }
+}
+</style>
 </head>
 
-<body>
+@php
+    $appTheme = \Illuminate\Support\Facades\DB::table('user_settings')
+        ->where('user_id', auth()->id())
+        ->value('theme') ?? 'light';
+@endphp
 
-    {{-- SIDEBAR --}}
-    <aside class="sidebar">
+<body class="{{ $appTheme === 'dark' ? 'dark-mode' : '' }}">
+    @php
+        $isAdmin = Auth::user()->isAdmin();
+    @endphp
 
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="mobileSidebar">
         <div class="brand">
             <div class="brand-icon">
                 <i class="bi bi-bar-chart-line-fill"></i>
             </div>
-            <span>Analisis Transaksi</span>
+            <div class="brand-text">
+                <span>Analisis Transaksi</span>
+                <span class="brand-store-name">
+                    {{ Auth::user()->store?->name ?? 'Belum terhubung ke toko' }}
+                </span>
+            </div>
         </div>
 
         <nav class="menu">
-
             <div class="menu-title">Menu Utama</div>
 
             <a href="{{ route('dashboard') }}">
@@ -694,73 +1154,84 @@
                 <i class="bi bi-search"></i>
                 <span>Explore Pola</span>
             </a>
-<div class="menu-title">Pengaturan</div>
+
+            @if ($isAdmin)
+                <a href="{{ route('employees.index') }}">
+                    <i class="bi bi-people"></i>
+                    <span>Manajemen Karyawan</span>
+                </a>
+
+                <a href="{{ route('activity-logs.index') }}"
+                   class="{{ request()->routeIs('activity-logs.*') ? 'active' : '' }}">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Riwayat Aktivitas</span>
+                </a>
+            @endif
+
+            <div class="menu-title">Pengaturan</div>
 
             <a href="{{ route('profile.edit') }}">
-                <i class="bi bi-person-gear"></i>
-                <span>Profil Pengguna</span>
+                <i class="bi bi-person-circle"></i>
+                <span>Pengaturan Akun</span>
             </a>
 
             <a href="{{ route('settings.index') }}">
                 <i class="bi bi-gear-fill"></i>
                 <span>Pengaturan</span>
             </a>
-
         </nav>
 
         <form method="POST" action="{{ route('logout') }}" class="logout-form">
             @csrf
-
             <button type="submit" class="logout-button">
                 <i class="bi bi-box-arrow-left"></i>
                 <span>Keluar</span>
             </button>
         </form>
-
     </aside>
 
-    <div class="mobile-sidebar-backdrop"></div>
-
+    <button type="button" class="sidebar-overlay" id="sidebarOverlay"
+            aria-label="Tutup menu navigasi" tabindex="-1"></button>
 
     {{-- KONTEN UTAMA --}}
     <main class="main">
-
         <header class="header">
-            <button type="button" class="mobile-menu-toggle" aria-label="Buka menu" aria-expanded="false">
+            <button type="button" class="sidebar-toggle" id="sidebarToggle"
+                    aria-label="Buka menu navigasi" aria-controls="mobileSidebar"
+                    aria-expanded="false">
                 <i class="bi bi-list"></i>
             </button>
-
-            <div class="header-title">
-                <h1>Tambah Produk</h1>
-                <p>Masukkan informasi produk yang akan dikelola dalam aplikasi.</p>
+            <div>
+                <h1>Manajemen Produk</h1>
+                <p class="header-description">
+                    Kelola daftar produk untuk pencatatan transaksi.
+                </p>
             </div>
 
-            <div class="user-profile">
-                <div class="user-avatar">
-                    <i class="bi bi-person-fill"></i>
-                </div>
-                <div class="user-details">
-                    <div class="user-name">{{ Auth::user()->name }}</div>
-                    <div class="user-email">{{ Auth::user()->email }}</div>
+            <div class="header-right">
+
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div class="user-information">
+                        <div class="user-name">Halo, {{ Auth::user()->name }}!</div>
+                        <div class="user-email">{{ Auth::user()->email }}</div>
+                        <span class="user-role">
+                            {{ Auth::user()->isAdmin() ? 'Administrator' : 'User' }}
+                        </span>
+                    </div>
                 </div>
             </div>
         </header>
 
-
         <section class="content">
-
-            <div class="breadcrumb">
-                <i class="bi bi-house"></i>
-                Dashboard / Produk / Tambah Produk
-            </div>
-
-            <div class="page-heading">
-                <h2>Informasi Produk</h2>
-                <p>
-                    Lengkapi data di bawah ini. Produk yang berhasil disimpan
-                    akan muncul pada daftar produk.
-                </p>
-            </div>
+            <h2 class="section-title">Informasi Produk</h2>
+            <p class="section-description">
+                Lengkapi data di bawah ini. Produk yang berhasil disimpan
+                akan muncul pada daftar produk.
+            </p>
 
             {{-- PESAN VALIDASI --}}
             @if ($errors->any())
@@ -916,54 +1387,38 @@
             </div>
 
         </section>
-
     </main>
 
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const sidebar = document.querySelector('.sidebar');
-            const toggle = document.querySelector('.mobile-menu-toggle');
-            const backdrop = document.querySelector('.mobile-sidebar-backdrop');
-
-            if (!sidebar || !toggle || !backdrop) return;
-
-            function closeMenu() {
-                sidebar.classList.remove('mobile-open');
-                backdrop.classList.remove('visible');
-                toggle.setAttribute('aria-expanded', 'false');
-                document.body.style.overflow = '';
-            }
-
-            function openMenu() {
-                sidebar.classList.add('mobile-open');
-                backdrop.classList.add('visible');
-                toggle.setAttribute('aria-expanded', 'true');
-                document.body.style.overflow = 'hidden';
-            }
-
-            toggle.addEventListener('click', function () {
-                if (sidebar.classList.contains('mobile-open')) {
-                    closeMenu();
-                } else {
-                    openMenu();
-                }
-            });
-
-            backdrop.addEventListener('click', closeMenu);
-            sidebar.querySelectorAll('a').forEach(function (link) {
-                link.addEventListener('click', closeMenu);
-            });
-
-            document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape') closeMenu();
-            });
-
-            window.addEventListener('resize', function () {
-                if (window.innerWidth > 750) closeMenu();
-            });
-        });
-    </script>
+<script id="mobile-sidebar-handler">
+document.addEventListener('DOMContentLoaded', function () {
+  const toggle = document.getElementById('sidebarToggle');
+  const sidebar = document.getElementById('mobileSidebar') || document.getElementById('appSidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  if (!toggle || !sidebar || !overlay) return;
+  const mobile = window.matchMedia('(max-width: 750px)');
+  function setOpen(open) {
+    const active = Boolean(open) && mobile.matches;
+    document.body.classList.toggle('sidebar-open', active);
+    sidebar.classList.toggle('is-open', active);
+    overlay.classList.toggle('is-visible', active);
+    toggle.setAttribute('aria-expanded', String(active));
+    toggle.setAttribute('aria-label', active ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+    toggle.innerHTML = active ? '<i class="bi bi-x-lg"></i>' : '<i class="bi bi-list"></i>' ;
+    document.body.style.overflow = active ? 'hidden' : '';
+  }
+  toggle.addEventListener('click', function () {
+    setOpen(!document.body.classList.contains('sidebar-open') && !sidebar.classList.contains('is-open'));
+  });
+  overlay.addEventListener('click', function () { setOpen(false); });
+  sidebar.querySelectorAll('a, button.logout-button').forEach(function (item) {
+    item.addEventListener('click', function () { setOpen(false); });
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') setOpen(false);
+  });
+  mobile.addEventListener('change', function () { setOpen(false); });
+});
+</script>
 
 </body>
 </html>
