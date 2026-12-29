@@ -1351,21 +1351,6 @@
                         </div>
 
 
-                        <div class="form-group">
-                            <label for="description">Deskripsi Produk</label>
-
-                            <textarea
-                                id="description"
-                                name="description"
-                                placeholder="Tuliskan keterangan produk jika diperlukan."
-                            >{{ old('description') }}</textarea>
-
-                            @error('description')
-                                <div class="error">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-
                         <div class="form-actions">
 
                             <a href="{{ route('products.index') }}"

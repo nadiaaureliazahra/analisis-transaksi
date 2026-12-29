@@ -65,6 +65,83 @@
         .card-heading { padding: 22px 24px; border-bottom: 1px solid #edf0f5; }
         .card-heading h2 { margin-bottom: 6px; font-size: 17px; }
         .card-heading p { color: #64748b; font-size: 13px; line-height: 1.5; }
+        .date-filter {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 14px;
+            padding: 18px 24px;
+            border-bottom: 1px solid #edf0f5;
+        }
+        .date-filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 180px;
+        }
+        .date-filter-group label {
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .date-filter-group input {
+            min-height: 39px;
+            padding: 8px 10px;
+            border: 1px solid #dbe1ea;
+            border-radius: 7px;
+            background: #fff;
+            color: #1e293b;
+            font: inherit;
+            font-size: 13px;
+        }
+        .date-filter-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .date-filter-button {
+            min-height: 39px;
+            padding: 0 15px;
+            border: 0;
+            border-radius: 7px;
+            background: #4f46e5;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .date-filter-reset {
+            border: 1px solid #dbe1ea;
+            background: #fff;
+            color: #475569;
+        }
+        .date-filter-error {
+            width: 100%;
+            color: #dc2626;
+            font-size: 12px;
+        }
+        body.dark-mode .date-filter {
+            border-bottom-color: #374151;
+        }
+        body.dark-mode .date-filter-group label {
+            color: #e5e7eb;
+        }
+        body.dark-mode .date-filter-group input {
+            border-color: #4b5563;
+            background: #172033;
+            color: #f9fafb;
+            color-scheme: dark;
+        }
+        body.dark-mode .date-filter-reset {
+            border-color: #64748b;
+            background: #172033;
+            color: #f1f5f9;
+        }
+
         .table-wrap { width: 100%; overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; min-width: 760px; }
         th, td { padding: 15px 18px; border-bottom: 1px solid #edf0f5; text-align: left; vertical-align: top; font-size: 13px; }
@@ -537,6 +614,42 @@
                     <h2>Aktivitas Terbaru</h2>
                     <p>Daftar aktivitas Admin dan anggota pada toko ini, diurutkan dari yang paling baru.</p>
                 </div>
+                <form method="GET" action="{{ route('activity-logs.index') }}" class="date-filter">
+                    <div class="date-filter-group">
+                        <label for="tanggal_mulai">Tanggal Mulai</label>
+                        <input
+                            type="date"
+                            id="tanggal_mulai"
+                            name="tanggal_mulai"
+                            value="{{ $tanggalMulai }}"
+                            max="{{ $tanggalSelesai ?: '' }}"
+                        >
+                    </div>
+                    <div class="date-filter-group">
+                        <label for="tanggal_selesai">Tanggal Selesai</label>
+                        <input
+                            type="date"
+                            id="tanggal_selesai"
+                            name="tanggal_selesai"
+                            value="{{ $tanggalSelesai }}"
+                            min="{{ $tanggalMulai ?: '' }}"
+                        >
+                    </div>
+                    <div class="date-filter-actions">
+                        <button type="submit" class="date-filter-button">
+                            <i class="bi bi-funnel"></i>&nbsp; Terapkan
+                        </button>
+                        <a href="{{ route('activity-logs.index') }}" class="date-filter-button date-filter-reset">
+                            Reset
+                        </a>
+                    </div>
+                    @if ($errors->has('tanggal_mulai') || $errors->has('tanggal_selesai'))
+                        <div class="date-filter-error">
+                            {{ $errors->first('tanggal_mulai') ?: $errors->first('tanggal_selesai') }}
+                        </div>
+                    @endif
+                </form>
+
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -573,7 +686,7 @@
                     </table>
                 </div>
                 @if ($activityLogs->hasPages())
-                    <div class="pagination">{{ $activityLogs->links() }}</div>
+                    <div class="pagination">{{ $activityLogs->withQueryString()->links() }}</div>
                 @endif
             </div>
         </section>

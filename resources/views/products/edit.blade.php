@@ -1336,19 +1336,6 @@
                             @enderror
                         </div>
 
-                        <div class="form-group">
-                            <label for="description">Deskripsi Produk</label>
-
-                            <textarea
-                                id="description"
-                                name="description"
-                            >{{ old('description', $product->description) }}</textarea>
-
-                            @error('description')
-                                <div class="error">{{ $message }}</div>
-                            @enderror
-                        </div>
-
                         <div class="form-actions">
                             <a href="{{ route('products.index') }}"
                                class="btn btn-secondary">
