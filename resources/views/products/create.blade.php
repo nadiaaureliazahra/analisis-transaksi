@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 
@@ -393,6 +392,270 @@
                 padding: 20px;
             }
         }
+
+        /* Penyesuaian khusus perangkat mobile; aturan desktop di atas tetap dipertahankan. */
+        .mobile-menu-toggle,
+        .mobile-sidebar-backdrop {
+            display: none;
+        }
+
+        .header-title {
+            min-width: 0;
+        }
+
+        @media (max-width: 750px) {
+            body {
+                overflow-x: hidden;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: min(280px, 82vw);
+                height: 100dvh;
+                z-index: 1001;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                overflow-y: auto;
+                padding: 22px 16px;
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .mobile-sidebar-backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 1000;
+                background: rgba(15, 23, 42, .48);
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity .2s ease, visibility .2s ease;
+            }
+
+            .mobile-sidebar-backdrop.visible {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                min-width: 0;
+            }
+
+            .header {
+                display: grid;
+                grid-template-columns: 38px minmax(0, 1fr) minmax(100px, 34%);
+                align-items: center;
+                column-gap: 10px;
+                row-gap: 0;
+                min-height: 112px;
+                padding: 17px 14px;
+            }
+
+            .mobile-menu-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 38px;
+                height: 38px;
+                padding: 0;
+                border: 1px solid rgba(255,255,255,.28);
+                border-radius: 9px;
+                background: rgba(255,255,255,.14);
+                color: #fff;
+                font-size: 23px;
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+
+            .header-title h1 {
+                margin: 0 0 5px;
+                font-size: 17px;
+                line-height: 1.25;
+                overflow-wrap: anywhere;
+            }
+
+            .header-title p {
+                margin: 0;
+                font-size: 11px;
+                line-height: 1.4;
+            }
+
+            .user-profile {
+                min-width: 0;
+                justify-content: flex-end;
+                gap: 7px;
+                text-align: right;
+            }
+
+            .user-avatar {
+                display: none;
+            }
+
+            .user-details {
+                min-width: 0;
+                max-width: 100%;
+            }
+
+            .user-name {
+                margin: 0 0 3px;
+                font-size: 11px;
+                line-height: 1.3;
+                overflow-wrap: anywhere;
+            }
+
+            .user-email {
+                font-size: 9px;
+                line-height: 1.3;
+                overflow-wrap: anywhere;
+            }
+
+            .content {
+                width: 100%;
+                padding: 18px 14px 24px;
+            }
+
+            .breadcrumb {
+                margin-bottom: 18px;
+                font-size: 11px;
+                line-height: 1.5;
+                overflow-wrap: anywhere;
+            }
+
+            .page-heading {
+                margin-bottom: 17px;
+            }
+
+            .page-heading h2 {
+                font-size: 18px;
+                line-height: 1.3;
+            }
+
+            .page-heading p {
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
+            .form-card {
+                border-radius: 10px;
+            }
+
+            .form-card-heading {
+                gap: 10px;
+                padding: 15px;
+            }
+
+            .heading-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+            }
+
+            .form-card-heading h3 {
+                font-size: 15px;
+            }
+
+            .form-card-heading p {
+                font-size: 11px;
+            }
+
+            .form-body {
+                padding: 16px;
+            }
+
+            .form-group {
+                margin-bottom: 17px;
+            }
+
+            .form-group label {
+                font-size: 12px;
+                margin-bottom: 7px;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                min-height: 44px;
+                padding: 11px 12px;
+                font-size: 16px;
+            }
+
+            .form-group textarea {
+                min-height: 100px;
+            }
+
+            .form-group small,
+            .error {
+                font-size: 11px;
+            }
+
+            .form-actions {
+                justify-content: stretch;
+                gap: 8px;
+                padding-top: 16px;
+            }
+
+            .form-actions .btn {
+                flex: 1 1 130px;
+                min-height: 42px;
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .header {
+                grid-template-columns: 34px minmax(0, 1fr) minmax(86px, 33%);
+                column-gap: 7px;
+                padding-inline: 10px;
+            }
+
+            .mobile-menu-toggle {
+                width: 34px;
+                height: 36px;
+            }
+
+            .header-title h1 {
+                font-size: 15px;
+            }
+
+            .header-title p {
+                font-size: 10px;
+            }
+
+            .user-name {
+                font-size: 10px;
+            }
+
+            .user-email {
+                font-size: 8px;
+            }
+
+            .content {
+                padding-inline: 11px;
+            }
+
+            .form-body {
+                padding: 13px;
+            }
+
+            .form-actions .btn {
+                flex-basis: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sidebar,
+            .mobile-sidebar-backdrop {
+                transition: none;
+            }
+        }
+
     </style>
 </head>
 
@@ -456,35 +719,31 @@
 
     </aside>
 
+    <div class="mobile-sidebar-backdrop"></div>
+
 
     {{-- KONTEN UTAMA --}}
     <main class="main">
 
         <header class="header">
+            <button type="button" class="mobile-menu-toggle" aria-label="Buka menu" aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
 
-            <div>
+            <div class="header-title">
                 <h1>Tambah Produk</h1>
                 <p>Masukkan informasi produk yang akan dikelola dalam aplikasi.</p>
             </div>
 
             <div class="user-profile">
-
                 <div class="user-avatar">
                     <i class="bi bi-person-fill"></i>
                 </div>
-
-                <div>
-                    <div class="user-name">
-                        Halo, {{ Auth::user()->name }}!
-                    </div>
-
-                    <div class="user-email">
-                        {{ Auth::user()->email }}
-                    </div>
+                <div class="user-details">
+                    <div class="user-name">{{ Auth::user()->name }}</div>
+                    <div class="user-email">{{ Auth::user()->email }}</div>
                 </div>
-
             </div>
-
         </header>
 
 
@@ -659,6 +918,52 @@
         </section>
 
     </main>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.querySelector('.sidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            const backdrop = document.querySelector('.mobile-sidebar-backdrop');
+
+            if (!sidebar || !toggle || !backdrop) return;
+
+            function closeMenu() {
+                sidebar.classList.remove('mobile-open');
+                backdrop.classList.remove('visible');
+                toggle.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+            }
+
+            function openMenu() {
+                sidebar.classList.add('mobile-open');
+                backdrop.classList.add('visible');
+                toggle.setAttribute('aria-expanded', 'true');
+                document.body.style.overflow = 'hidden';
+            }
+
+            toggle.addEventListener('click', function () {
+                if (sidebar.classList.contains('mobile-open')) {
+                    closeMenu();
+                } else {
+                    openMenu();
+                }
+            });
+
+            backdrop.addEventListener('click', closeMenu);
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', closeMenu);
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') closeMenu();
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 750) closeMenu();
+            });
+        });
+    </script>
 
 </body>
 </html>

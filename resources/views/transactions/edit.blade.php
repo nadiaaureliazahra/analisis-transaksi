@@ -39,13 +39,79 @@
             .actions { flex-direction: column-reverse; }
             .actions .btn { width: 100%; }
         }
+
+        .edit-user-profile { display: none; }
+
+        @media (max-width: 650px) {
+            body { overflow-x: hidden; }
+            .container { width: calc(100% - 22px); margin: 11px auto; }
+            .header {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(105px, 38%);
+                align-items: center;
+                gap: 12px;
+                padding: 17px 14px;
+                border-radius: 12px 12px 0 0;
+            }
+            .edit-header-main { min-width: 0; }
+            .header h1 { margin: 0 0 5px; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+            .header p { font-size: 11px; line-height: 1.4; }
+            .edit-user-profile {
+                display: block;
+                min-width: 0;
+                text-align: right;
+            }
+            .edit-user-name { margin-bottom: 3px; font-size: 11px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; color: white; }
+            .edit-user-email { font-size: 9px; line-height: 1.3; overflow-wrap: anywhere; color: #e0e7ff; }
+            .edit-user-role {
+                display: inline-block;
+                width: fit-content;
+                margin-top: 5px;
+                padding: 3px 7px;
+                border-radius: 5px;
+                background: white;
+                color: #4338ca;
+                font-size: 9px;
+                font-weight: 700;
+            }
+            .card { padding: 16px; border-radius: 0 0 12px 12px; }
+            .field { margin-bottom: 17px; }
+            label { margin-bottom: 7px; font-size: 12px; }
+            input, select { min-height: 44px; padding: 10px 11px; font-size: 16px; }
+            .date-time, .item-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+            .item-row { padding: 14px; }
+            .section-heading { align-items: flex-start; gap: 10px; margin: 22px 0 14px; }
+            .section-heading h2 { margin: 0; font-size: 16px; }
+            .section-heading .btn { width: 100%; }
+            .actions { flex-direction: column-reverse; gap: 9px; margin-top: 22px; }
+            .actions .btn { width: 100%; min-height: 42px; }
+            .hint { font-size: 11px; line-height: 1.6; }
+        }
+
+        @media (max-width: 360px) {
+            .container { width: calc(100% - 16px); }
+            .header { grid-template-columns: minmax(0, 1fr) minmax(90px, 36%); gap: 8px; padding: 15px 11px; }
+            .header h1 { font-size: 15px; }
+            .header p { font-size: 10px; }
+            .edit-user-name { font-size: 10px; }
+            .edit-user-email, .edit-user-role { font-size: 8px; }
+            .card { padding: 13px; }
+        }
+
     </style>
 </head>
 <body>
 <main class="container">
     <header class="header">
-        <h1><i class="bi bi-pencil-square"></i> Edit Transaksi</h1>
-        <p>Ubah tanggal, jam, produk, dan jumlah barang dalam satu pembelian.</p>
+        <div class="edit-header-main">
+            <h1><i class="bi bi-pencil-square"></i> Edit Transaksi</h1>
+            <p>Ubah tanggal, jam, produk, dan jumlah barang dalam satu pembelian.</p>
+        </div>
+        <div class="edit-user-profile" aria-label="Identitas pengguna">
+            <div class="edit-user-name">{{ Auth::user()->name }}</div>
+            <div class="edit-user-email">{{ Auth::user()->email }}</div>
+            <div class="edit-user-role">{{ Auth::user()->isAdmin() ? 'Administrator' : 'User' }}</div>
+        </div>
     </header>
 
     <section class="card">

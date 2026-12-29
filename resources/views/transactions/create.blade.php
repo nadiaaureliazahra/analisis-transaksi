@@ -481,6 +481,111 @@
                 width: 100%;
             }
         }
+
+        /* Standar heading dan formulir mobile; desktop tetap menggunakan aturan sebelumnya. */
+        .mobile-menu-toggle,
+        .mobile-sidebar-backdrop { display: none; }
+
+        .header-title { min-width: 0; }
+
+        @media (max-width: 750px) {
+            body { overflow-x: hidden; }
+
+            .sidebar {
+                position: fixed;
+                inset: 0 auto 0 0;
+                width: min(280px, 82vw);
+                height: 100dvh;
+                z-index: 1001;
+                overflow-y: auto;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                padding: 22px 16px;
+            }
+            .sidebar.mobile-open { transform: translateX(0); }
+
+            .mobile-sidebar-backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 1000;
+                background: rgba(15,23,42,.48);
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity .2s ease, visibility .2s ease;
+            }
+            .mobile-sidebar-backdrop.visible { opacity: 1; visibility: visible; }
+
+            .main { margin-left: 0; width: 100%; min-width: 0; }
+
+            .header {
+                display: grid;
+                grid-template-columns: 38px minmax(0, 1fr) minmax(92px, 34%);
+                align-items: center;
+                gap: 10px;
+                padding: 17px 14px;
+                min-height: 112px;
+            }
+            .mobile-menu-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 38px;
+                height: 38px;
+                padding: 0;
+                border: 1px solid rgba(255,255,255,.28);
+                border-radius: 9px;
+                background: rgba(255,255,255,.14);
+                color: #fff;
+                font-size: 23px;
+                cursor: pointer;
+            }
+            .header-title h1 { margin: 0 0 5px; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+            .header-description { font-size: 11px; line-height: 1.4; }
+            .header-right { width: 100%; min-width: 0; justify-content: flex-end; }
+            .user-profile { min-width: 0; justify-content: flex-end; gap: 0; text-align: right; }
+            .user-avatar { display: none; }
+            .user-details { min-width: 0; }
+            .user-name { margin: 0 0 3px; font-size: 11px; line-height: 1.3; overflow-wrap: anywhere; }
+            .user-email { font-size: 9px; line-height: 1.3; overflow-wrap: anywhere; }
+            .user-role { margin-top: 5px; padding: 3px 7px; font-size: 9px; border-radius: 5px; }
+
+            .content { padding: 18px 14px 24px; }
+            .page-heading h2 { font-size: 18px; line-height: 1.3; }
+            .muted { font-size: 12px; line-height: 1.5; }
+            .card { padding: 16px; border-radius: 12px; }
+            .section-heading { gap: 10px; margin-bottom: 16px; }
+            .heading-icon { width: 36px; height: 36px; font-size: 18px; border-radius: 10px; }
+            .section-heading h3 { font-size: 15px; }
+            .form-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+            .items-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+            .items-heading .btn-add { width: 100%; min-height: 42px; }
+            .item-grid { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+            .item-row { padding: 14px; }
+            input, select { min-height: 44px; font-size: 16px; }
+            .remove-btn { width: 100%; height: 40px; }
+            .summary { align-items: flex-start; flex-direction: column; gap: 10px; padding: 16px; }
+            .summary-total { font-size: 22px; }
+            .summary-count { text-align: left; font-size: 12px; }
+            .form-actions { flex-direction: column-reverse; gap: 9px; }
+            .form-actions .btn { width: 100%; min-height: 42px; }
+        }
+
+        @media (max-width: 360px) {
+            .header { grid-template-columns: 34px minmax(0, 1fr) minmax(82px, 33%); gap: 7px; padding-inline: 10px; }
+            .mobile-menu-toggle { width: 34px; height: 36px; }
+            .header-title h1 { font-size: 15px; }
+            .header-description { font-size: 10px; }
+            .user-name { font-size: 10px; }
+            .user-email { font-size: 8px; }
+            .content { padding-inline: 11px; }
+            .card { padding: 13px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sidebar, .mobile-sidebar-backdrop { transition: none; }
+        }
+
     </style>
 </head>
 <body>
@@ -527,29 +632,25 @@
             </button>
         </form>
     </aside>
+
+    <div class="mobile-sidebar-backdrop"></div>
     <main class="main">
         <header class="header">
-            <div>
+            <button type="button" class="mobile-menu-toggle" aria-label="Buka menu" aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <div class="header-title">
                 <h1>Tambah Transaksi</h1>
-                <p class="header-description">
-                    Catat penjualan produk dan tentukan waktu transaksi dengan mudah.
-                </p>
+                <p class="header-description">Catat penjualan produk dan tentukan waktu transaksi dengan mudah.</p>
             </div>
+
             <div class="header-right">
                 <div class="user-profile">
-                    <div class="user-avatar">
-                        <i class="bi bi-person-fill"></i>
-                    </div>
-                    <div>
-                        <div class="user-name">
-                            Halo, {{ Auth::user()->name }}!
-                        </div>
-                        <div class="user-email">
-                            {{ Auth::user()->email }}
-                        </div>
-                        <div class="user-role">
-                            {{ Auth::user()->isAdmin() ? 'Administrator' : 'User' }}
-                        </div>
+                    <div class="user-details">
+                        <div class="user-name">{{ Auth::user()->name }}</div>
+                        <div class="user-email">{{ Auth::user()->email }}</div>
+                        <div class="user-role">{{ Auth::user()->isAdmin() ? 'Administrator' : 'User' }}</div>
                     </div>
                 </div>
             </div>
@@ -905,5 +1006,35 @@
         });
         updateTotals();
     </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.querySelector('.sidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            const backdrop = document.querySelector('.mobile-sidebar-backdrop');
+            if (!sidebar || !toggle || !backdrop) return;
+
+            function closeMenu() {
+                sidebar.classList.remove('mobile-open');
+                backdrop.classList.remove('visible');
+                toggle.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+            }
+            function openMenu() {
+                sidebar.classList.add('mobile-open');
+                backdrop.classList.add('visible');
+                toggle.setAttribute('aria-expanded', 'true');
+                document.body.style.overflow = 'hidden';
+            }
+            toggle.addEventListener('click', function () {
+                sidebar.classList.contains('mobile-open') ? closeMenu() : openMenu();
+            });
+            backdrop.addEventListener('click', closeMenu);
+            sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+            document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+            window.addEventListener('resize', () => { if (window.innerWidth > 750) closeMenu(); });
+        });
+    </script>
+
 </body>
 </html>
