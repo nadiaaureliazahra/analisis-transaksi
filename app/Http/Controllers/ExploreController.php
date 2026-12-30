@@ -20,12 +20,12 @@ class ExploreController extends Controller
         $validated = $request->validate([
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
-            'produk' => ['nullable', 'string', 'max:255'],
+            'produk' => ['nullable', 'integer'],
         ]);
 
         $dateFrom = $validated['date_from'] ?? now()->startOfMonth()->toDateString();
         $dateTo = $validated['date_to'] ?? now()->endOfMonth()->toDateString();
-        $produkTerpilih = $validated['produk'] ?? '';
+        $produkTerpilihId = $validated['produk'] ?? '';
 
         $transactions = Transaction::with('product')
             ->where('store_id', $storeId)
@@ -76,11 +76,18 @@ class ExploreController extends Controller
                 (int) $transaction->product_id => (string) $transaction->product->name,
             ]);
 
-        $daftarProduk = $produkById
-            ->values()
-            ->unique()
-            ->sort()
-            ->values();
+        $daftarProduk = $produkById->sortKeys();
+
+if (
+    $produkTerpilihId !== '' &&
+    !$produkById->has((int) $produkTerpilihId)
+) {
+    $produkTerpilihId = '';
+}
+
+$produkTerpilih = $produkTerpilihId !== ''
+    ? ($produkById[(int) $produkTerpilihId] ?? '')
+    : '';
 
         $hasilPola = [];
         $hubunganProduk = [];
@@ -181,26 +188,19 @@ class ExploreController extends Controller
         });
 
         // Filter produk diterapkan setelah perhitungan agar penyebut Support tetap seluruh keranjang.
-        if ($produkTerpilih !== '') {
-            $produkIdsTerpilih = $transactions
-                ->filter(fn ($transaction) => $transaction->product !== null
-                    && $transaction->product->name === $produkTerpilih)
-                ->pluck('product_id')
-                ->filter()
-                ->unique()
-                ->map(fn ($id) => (int) $id)
-                ->all();
+        if ($produkTerpilihId !== '') {
+    $produkId = (int) $produkTerpilihId;
 
-            $hasilPola = array_values(array_filter($hasilPola, function ($pola) use ($produkIdsTerpilih) {
-                return in_array($pola['produk_asal_id'], $produkIdsTerpilih, true)
-                    || in_array($pola['produk_tujuan_id'], $produkIdsTerpilih, true);
-            }));
+    $hasilPola = array_values(array_filter($hasilPola, function ($pola) use ($produkId) {
+        return $pola['produk_asal_id'] === $produkId
+            || $pola['produk_tujuan_id'] === $produkId;
+    }));
 
-            $hubunganProduk = array_values(array_filter($hubunganProduk, function ($hubungan) use ($produkIdsTerpilih) {
-                return in_array($hubungan['produk_a_id'], $produkIdsTerpilih, true)
-                    || in_array($hubungan['produk_b_id'], $produkIdsTerpilih, true);
-            }));
-        }
+    $hubunganProduk = array_values(array_filter($hubunganProduk, function ($hubungan) use ($produkId) {
+        return $hubungan['produk_a_id'] === $produkId
+            || $hubungan['produk_b_id'] === $produkId;
+    }));
+}
 
         $jumlahPolaTampil = count($hasilPola);
         $jumlahPasanganUnik = count($hubunganProduk);
