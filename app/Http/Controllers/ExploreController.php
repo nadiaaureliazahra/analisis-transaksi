@@ -78,16 +78,18 @@ class ExploreController extends Controller
 
         $daftarProduk = $produkById->sortKeys();
 
-if (
-    $produkTerpilihId !== '' &&
-    !$produkById->has((int) $produkTerpilihId)
-) {
-    $produkTerpilihId = '';
-}
+        // Pastikan ID produk yang dipilih tersedia.
+        if (
+            $produkTerpilihId !== '' &&
+            !$produkById->has((int) $produkTerpilihId)
+        ) {
+            $produkTerpilihId = '';
+        }
 
-$produkTerpilih = $produkTerpilihId !== ''
-    ? ($produkById[(int) $produkTerpilihId] ?? '')
-    : '';
+        // Nama produk tetap digunakan untuk konteks AI.
+        $produkTerpilih = $produkTerpilihId !== ''
+            ? ($produkById[(int) $produkTerpilihId] ?? '')
+            : '';
 
         $hasilPola = [];
         $hubunganProduk = [];
@@ -104,6 +106,7 @@ $produkTerpilih = $produkTerpilihId !== ''
 
             $produkIds = array_keys($frekuensi);
             sort($produkIds);
+
             $jumlahProdukUnik = count($produkIds);
 
             for ($i = 0; $i < $jumlahProdukUnik; $i++) {
@@ -124,6 +127,7 @@ $produkTerpilih = $produkTerpilihId !== ''
                     }
 
                     $support = $bersama / $jumlahPembelian;
+
                     $confidenceAB = $frekuensi[$idA] > 0
                         ? $bersama / $frekuensi[$idA]
                         : 0;
@@ -136,6 +140,7 @@ $produkTerpilih = $produkTerpilihId !== ''
                     $lolosAB = $lolosSupport && $confidenceAB >= $minConfidence;
                     $lolosBA = $lolosSupport && $confidenceBA >= $minConfidence;
 
+                    // Aturan A -> B.
                     if ($lolosAB) {
                         $hasilPola[] = [
                             'produk_asal_id' => $idA,
@@ -149,6 +154,7 @@ $produkTerpilih = $produkTerpilihId !== ''
                         ];
                     }
 
+                    // Aturan B -> A.
                     if ($lolosBA) {
                         $hasilPola[] = [
                             'produk_asal_id' => $idB,
@@ -162,6 +168,7 @@ $produkTerpilih = $produkTerpilihId !== ''
                         ];
                     }
 
+                    // Hubungan produk untuk visualisasi.
                     if ($lolosAB || $lolosBA) {
                         $hubunganProduk[] = [
                             'produk_a_id' => $idA,
@@ -187,20 +194,21 @@ $produkTerpilih = $produkTerpilihId !== ''
                 ?: ($b['jumlah'] <=> $a['jumlah']);
         });
 
-        // Filter produk diterapkan setelah perhitungan agar penyebut Support tetap seluruh keranjang.
+        // Filter produk diterapkan setelah perhitungan.
+        // Penyebut Support tetap menggunakan seluruh keranjang.
         if ($produkTerpilihId !== '') {
-    $produkId = (int) $produkTerpilihId;
+            $produkId = (int) $produkTerpilihId;
 
-    $hasilPola = array_values(array_filter($hasilPola, function ($pola) use ($produkId) {
-        return $pola['produk_asal_id'] === $produkId
-            || $pola['produk_tujuan_id'] === $produkId;
-    }));
+            $hasilPola = array_values(array_filter($hasilPola, function ($pola) use ($produkId) {
+                return $pola['produk_asal_id'] === $produkId
+                    || $pola['produk_tujuan_id'] === $produkId;
+            }));
 
-    $hubunganProduk = array_values(array_filter($hubunganProduk, function ($hubungan) use ($produkId) {
-        return $hubungan['produk_a_id'] === $produkId
-            || $hubungan['produk_b_id'] === $produkId;
-    }));
-}
+            $hubunganProduk = array_values(array_filter($hubunganProduk, function ($hubungan) use ($produkId) {
+                return $hubungan['produk_a_id'] === $produkId
+                    || $hubungan['produk_b_id'] === $produkId;
+            }));
+        }
 
         $jumlahPolaTampil = count($hasilPola);
         $jumlahPasanganUnik = count($hubunganProduk);
@@ -227,6 +235,7 @@ $produkTerpilih = $produkTerpilihId !== ''
             'jumlahKelompok',
             'daftarProduk',
             'produkTerpilih',
+            'produkTerpilihId',
             'jumlahPolaTampil',
             'jumlahPasanganUnik',
             'polaTerkuat',
