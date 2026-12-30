@@ -15,10 +15,28 @@ class DashboardController extends Controller
 
         abort_if(!$storeId, 403, 'Akun belum terhubung dengan toko.');
 
+        /*
+         * Satu pembelian dihitung sebagai satu transaksi.
+         * order_group_id yang sama dihitung satu kali.
+         * Baris lama tanpa order_group_id dihitung masing-masing.
+         */
+        $countTransactionGroups = static function ($transactions): int {
+            return $transactions
+                ->map(function ($transaction) {
+                    return $transaction->order_group_id
+                        ? 'order:' . $transaction->order_group_id
+                        : 'row:' . $transaction->id;
+                })
+                ->unique()
+                ->count();
+        };
+
         // 1. Statistik utama khusus toko sendiri.
         $totalProduk = Product::where('store_id', $storeId)->count();
 
-        $totalTransaksi = Transaction::where('store_id', $storeId)->count();
+        $totalTransaksi = $countTransactionGroups(
+            Transaction::where('store_id', $storeId)->get()
+        );
 
         $totalPenjualan = Transaction::where('store_id', $storeId)
             ->sum('total');
@@ -49,9 +67,9 @@ class DashboardController extends Controller
         for ($i = 1; $i <= 5; $i++) {
             $grafikLabels[] = 'Minggu ' . $i;
 
-            $grafikData[] = $transaksiBulanan
-                ->get($i, collect())
-                ->count();
+            $grafikData[] = $countTransactionGroups(
+                $transaksiBulanan->get($i, collect())
+            );
         }
 
         // 3. Tiga produk terlaris berdasarkan jumlah unit terjual.
@@ -121,13 +139,15 @@ class DashboardController extends Controller
         $awalMingguLalu = $awalMingguIni->copy()->subWeek();
         $akhirMingguLalu = $akhirMingguIni->copy()->subWeek();
 
-        $jumlahTransaksiMingguIni = Transaction::query()
-            ->where('store_id', $storeId)
-            ->whereBetween('transaction_date', [
-                $awalMingguIni->toDateString(),
-                $akhirMingguIni->toDateString(),
-            ])
-            ->count();
+        $jumlahTransaksiMingguIni = $countTransactionGroups(
+            Transaction::query()
+                ->where('store_id', $storeId)
+                ->whereBetween('transaction_date', [
+                    $awalMingguIni->toDateString(),
+                    $akhirMingguIni->toDateString(),
+                ])
+                ->get()
+        );
 
         $penjualanMingguIni = (float) Transaction::query()
             ->where('store_id', $storeId)

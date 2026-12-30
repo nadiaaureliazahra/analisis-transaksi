@@ -1406,7 +1406,7 @@
         @endif
 
         <div class="cards">
-            <div class="stat-card"><div class="stat-top"><span class="stat-label">Total Transaksi</span><span class="stat-icon icon-purple"><i class="bi bi-receipt"></i></span></div><div class="stat-value">{{ number_format($jumlahPembelian,0,',','.') }}</div><div class="stat-note">Pesanan yang masuk dalam analisis</div></div>
+            <div class="stat-card"><div class="stat-top"><span class="stat-label">Jumlah Pesanan</span><span class="stat-icon icon-purple"><i class="bi bi-receipt"></i></span></div><div class="stat-value">{{ number_format($jumlahPembelian,0,',','.') }}</div><div class="stat-note">Jumlah pesanan dalam rentang tanggal yang dipilih</div></div>
             <div class="stat-card"><div class="stat-top"><span class="stat-label">Jenis Produk</span><span class="stat-icon icon-blue"><i class="bi bi-box-seam"></i></span></div><div class="stat-value">{{ number_format($totalProduk,0,',','.') }}</div><div class="stat-note">Produk berbeda pada periode terpilih</div></div>
             <div class="stat-card"><div class="stat-top"><span class="stat-label">Pola Ditemukan</span><span class="stat-icon icon-green"><i class="bi bi-diagram-3"></i></span></div><div class="stat-value">{{ number_format($jumlahPolaTampil,0,',','.') }}</div><div class="stat-note">Arah pola yang memenuhi kriteria</div></div>
             <div class="stat-card"><div class="stat-top"><span class="stat-label">Total Penjualan</span><span class="stat-icon icon-orange"><i class="bi bi-cash-stack"></i></span></div><div class="stat-value">Rp {{ number_format($totalPenjualan,0,',','.') }}</div><div class="stat-note">Nilai penjualan pada periode terpilih</div></div>

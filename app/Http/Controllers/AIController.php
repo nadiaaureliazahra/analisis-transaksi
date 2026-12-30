@@ -182,8 +182,8 @@ PROMPT;
     }
 
     /**
-     * Menyusun konteks AI langsung dari database.
-     * Seluruh transaksi dibatasi berdasarkan toko yang sedang login.
+     * Menyusun konteks AI dengan aturan pengelompokan yang sama
+     * seperti ExploreController.
      */
     private function buildContext(array $validated, int $storeId): string
     {
@@ -193,7 +193,8 @@ PROMPT;
         $dateTo = $validated['date_to']
             ?? now()->endOfMonth()->toDateString();
 
-        $minSupport = (float) ($validated['min_support'] ?? 0.20);
+        // Samakan nilai default dengan kriteria pada ExploreController.
+        $minSupport = (float) ($validated['min_support'] ?? 0.10);
         $minConfidence = (float) ($validated['min_confidence'] ?? 0.60);
         $produkTerpilih = $validated['produk'] ?? '';
 
@@ -205,7 +206,7 @@ PROMPT;
             ->latest()
             ->get();
 
-        $totalTransaksi = $transactions->count();
+        $jumlahBarisTransaksi = $transactions->count();
         $totalPenjualan = $transactions->sum('total');
 
         $totalProduk = $transactions
@@ -214,29 +215,49 @@ PROMPT;
             ->unique()
             ->count();
 
-        $semuaKelompok = $transactions
-            ->filter(fn ($transaction) =>
-                !empty($transaction->order_group_id)
-            )
-            ->groupBy('order_group_id');
+        /*
+         * Samakan identitas kelompok dengan ExploreController:
+         * order_group_id untuk satu pembelian, atau ID baris
+         * transaksi jika order_group_id tidak tersedia.
+         */
+        $semuaKelompok = $transactions->groupBy(function ($transaction) {
+            if (!empty($transaction->order_group_id)) {
+                return 'order:' . $transaction->order_group_id;
+            }
 
-        $groups = $transactions
-            ->filter(fn ($transaction) =>
-                !empty($transaction->order_group_id)
-                && $transaction->product !== null
-            )
-            ->groupBy('order_group_id')
-            ->map(fn (Collection $items) => $items
-                ->pluck('product.name')
-                ->filter()
-                ->unique()
-                ->values()
-                ->all()
-            )
-            ->filter(fn (array $items) => count($items) >= 2)
+            return 'row:' . $transaction->id;
+        });
+
+        // Setiap kelompok berisi product_id unik yang memiliki relasi produk valid.
+        $groups = $semuaKelompok
+            ->map(function (Collection $items) {
+                return $items
+                    ->filter(fn ($transaction) =>
+                        $transaction->product !== null
+                        && $transaction->product_id !== null
+                    )
+                    ->unique('product_id')
+                    ->map(fn ($transaction) => [
+                        'id' => (int) $transaction->product_id,
+                        'name' => (string) $transaction->product->name,
+                    ])
+                    ->values();
+            })
+            ->filter(fn (Collection $items) => $items->isNotEmpty())
             ->values();
 
+        // Penyebut Support mencakup semua kelompok dengan produk valid,
+        // termasuk kelompok yang hanya berisi satu produk.
         $jumlahKelompok = $groups->count();
+
+        $produkById = $transactions
+            ->filter(fn ($transaction) =>
+                $transaction->product !== null
+                && $transaction->product_id !== null
+            )
+            ->mapWithKeys(fn ($transaction) => [
+                (int) $transaction->product_id => (string) $transaction->product->name,
+            ]);
 
         $frekuensi = [];
         $hasilPola = [];
@@ -245,105 +266,132 @@ PROMPT;
         if ($jumlahKelompok > 0) {
             foreach ($groups as $items) {
                 foreach ($items as $item) {
-                    $frekuensi[$item] = ($frekuensi[$item] ?? 0) + 1;
+                    $productId = $item['id'];
+                    $frekuensi[$productId] = ($frekuensi[$productId] ?? 0) + 1;
                 }
             }
 
-            $produk = array_keys($frekuensi);
-            $jumlahProdukUnik = count($produk);
+            $produkIds = array_keys($frekuensi);
+            sort($produkIds);
+            $jumlahProdukUnik = count($produkIds);
 
             for ($i = 0; $i < $jumlahProdukUnik; $i++) {
                 for ($j = $i + 1; $j < $jumlahProdukUnik; $j++) {
-                    $a = $produk[$i];
-                    $b = $produk[$j];
-
+                    $idA = $produkIds[$i];
+                    $idB = $produkIds[$j];
                     $bersama = 0;
 
                     foreach ($groups as $items) {
+                        $idsDalamKeranjang = $items->pluck('id')->all();
+
                         if (
-                            in_array($a, $items, true)
-                            && in_array($b, $items, true)
+                            in_array($idA, $idsDalamKeranjang, true)
+                            && in_array($idB, $idsDalamKeranjang, true)
                         ) {
                             $bersama++;
                         }
                     }
 
                     $support = $bersama / $jumlahKelompok;
-                    $confidenceAB = $bersama / $frekuensi[$a];
-                    $confidenceBA = $bersama / $frekuensi[$b];
+                    $confidenceAB = $frekuensi[$idA] > 0
+                        ? $bersama / $frekuensi[$idA]
+                        : 0;
 
-                    $lolosAB = $support >= $minSupport
-                        && $confidenceAB >= $minConfidence;
+                    $confidenceBA = $frekuensi[$idB] > 0
+                        ? $bersama / $frekuensi[$idB]
+                        : 0;
 
-                    $lolosBA = $support >= $minSupport
-                        && $confidenceBA >= $minConfidence;
+                    $lolosSupport = $support >= $minSupport;
+                    $lolosAB = $lolosSupport && $confidenceAB >= $minConfidence;
+                    $lolosBA = $lolosSupport && $confidenceBA >= $minConfidence;
 
                     if ($lolosAB) {
                         $hasilPola[] = [
-                            'produk_asal' => $a,
-                            'produk_tujuan' => $b,
+                            'produk_asal_id' => $idA,
+                            'produk_tujuan_id' => $idB,
+                            'produk_asal' => $produkById[$idA] ?? 'Produk tidak tersedia',
+                            'produk_tujuan' => $produkById[$idB] ?? 'Produk tidak tersedia',
                             'support' => $support,
                             'confidence' => $confidenceAB,
                             'jumlah' => $bersama,
+                            'jumlah_asal' => $frekuensi[$idA],
                         ];
                     }
 
                     if ($lolosBA) {
                         $hasilPola[] = [
-                            'produk_asal' => $b,
-                            'produk_tujuan' => $a,
+                            'produk_asal_id' => $idB,
+                            'produk_tujuan_id' => $idA,
+                            'produk_asal' => $produkById[$idB] ?? 'Produk tidak tersedia',
+                            'produk_tujuan' => $produkById[$idA] ?? 'Produk tidak tersedia',
                             'support' => $support,
                             'confidence' => $confidenceBA,
                             'jumlah' => $bersama,
+                            'jumlah_asal' => $frekuensi[$idB],
                         ];
                     }
 
                     if ($lolosAB || $lolosBA) {
                         $hubunganProduk[] = [
-                            'produk_a' => $a,
-                            'produk_b' => $b,
+                            'produk_a_id' => $idA,
+                            'produk_b_id' => $idB,
+                            'produk_a' => $produkById[$idA] ?? 'Produk tidak tersedia',
+                            'produk_b' => $produkById[$idB] ?? 'Produk tidak tersedia',
                             'support' => $support,
                             'confidence_ab' => $confidenceAB,
                             'confidence_ba' => $confidenceBA,
                             'jumlah' => $bersama,
+                            'lolos_ab' => $lolosAB,
+                            'lolos_ba' => $lolosBA,
                         ];
                     }
                 }
             }
         }
 
-        usort(
-            $hasilPola,
-            fn ($a, $b) =>
-                $b['confidence'] <=> $a['confidence']
-        );
+        // Samakan urutan dengan ExploreController.
+        usort($hasilPola, function ($a, $b) {
+            return ($b['support'] <=> $a['support'])
+                ?: ($b['confidence'] <=> $a['confidence'])
+                ?: ($b['jumlah'] <=> $a['jumlah']);
+        });
 
+        // Filter produk diterapkan setelah perhitungan; penyebut Support tetap.
         if ($produkTerpilih !== '') {
+            $produkIdsTerpilih = $transactions
+                ->filter(fn ($transaction) =>
+                    $transaction->product !== null
+                    && $transaction->product->name === $produkTerpilih
+                )
+                ->pluck('product_id')
+                ->filter()
+                ->unique()
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
             $hasilPola = array_values(array_filter(
                 $hasilPola,
                 fn ($pola) =>
-                    $pola['produk_asal'] === $produkTerpilih
-                    || $pola['produk_tujuan'] === $produkTerpilih
+                    in_array($pola['produk_asal_id'], $produkIdsTerpilih, true)
+                    || in_array($pola['produk_tujuan_id'], $produkIdsTerpilih, true)
             ));
 
             $hubunganProduk = array_values(array_filter(
                 $hubunganProduk,
                 fn ($hubungan) =>
-                    $hubungan['produk_a'] === $produkTerpilih
-                    || $hubungan['produk_b'] === $produkTerpilih
+                    in_array($hubungan['produk_a_id'], $produkIdsTerpilih, true)
+                    || in_array($hubungan['produk_b_id'], $produkIdsTerpilih, true)
             ));
         }
 
         $jumlahPolaTampil = count($hasilPola);
 
         $rataRataSupport = $jumlahPolaTampil > 0
-            ? array_sum(array_column($hasilPola, 'support'))
-                / $jumlahPolaTampil
+            ? array_sum(array_column($hasilPola, 'support')) / $jumlahPolaTampil
             : 0;
 
         $rataRataConfidence = $jumlahPolaTampil > 0
-            ? array_sum(array_column($hasilPola, 'confidence'))
-                / $jumlahPolaTampil
+            ? array_sum(array_column($hasilPola, 'confidence')) / $jumlahPolaTampil
             : 0;
 
         $konteks = [
@@ -362,7 +410,8 @@ PROMPT;
 
             'ringkasan' => [
                 'jumlah_kelompok_pembelian' => $jumlahKelompok,
-                'jumlah_baris_transaksi' => $totalTransaksi,
+                'jumlah_pembelian' => $jumlahKelompok,
+                'jumlah_baris_transaksi' => $jumlahBarisTransaksi,
                 'jumlah_produk' => $totalProduk,
                 'total_penjualan' => (float) $totalPenjualan,
                 'jumlah_pola_ditampilkan' => $jumlahPolaTampil,
